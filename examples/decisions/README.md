@@ -12,7 +12,7 @@ A single-page inbox-triage app using the optional [`decide` method](../../SPEC.m
 
 **Live demo:** [https://samsamskies.github.io/inference-provider-api/decisions/](https://samsamskies.github.io/inference-provider-api/decisions/)
 
-1. Install [Inference Bridge](https://github.com/SamSamskies/inference-bridge#installation) ([Chrome Web Store](https://chromewebstore.google.com/detail/inference-bridge/ekjldffogogadhfhgkibgkfdhhikfamd) or [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/inference-bridge)) — see Bridge’s [decisions guide](https://github.com/SamSamskies/inference-bridge#typed-decisions-system-one) for provider setup — or another injector advertising `getFeatures().methods.decide === true`.
+1. Install [Inference Bridge](https://github.com/SamSamskies/inference-bridge#installation) ([Chrome Web Store](https://chromewebstore.google.com/detail/inference-bridge/ekjldffogogadhfhgkibgkfdhhikfamd), [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/inference-bridge), or [iOS App Store](https://apps.apple.com/us/app/inference-bridge/id6836825154)) — see Bridge’s [decisions guide](https://github.com/SamSamskies/inference-bridge#typed-decisions-system-one) for provider setup — or another injector advertising `getFeatures().methods.decide === true`.
 2. Open the live demo, or serve the examples locally from the repository root over HTTPS or `localhost` (not `file:`):
 
    ```bash
