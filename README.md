@@ -20,9 +20,9 @@ Then ask your agent to add an IPA-powered feature to your app. The skill guides 
 
 ### Reference Implementation
 
-[Inference Bridge](https://github.com/SamSamskies/inference-bridge) is the reference Chrome, Firefox, and Safari (iOS) extension that injects `window.inference` and connects to local or cloud providers.
+[Inference Bridge](https://github.com/SamSamskies/inference-bridge) is the reference Chrome, Firefox, and Safari (iOS and macOS) extension that injects `window.inference` and connects to local or cloud providers.
 
-Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/inference-bridge/ekjldffogogadhfhgkibgkfdhhikfamd), [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/inference-bridge), or the [iOS App Store](https://apps.apple.com/us/app/inference-bridge/id6836825154). See its [installation guide](https://github.com/SamSamskies/inference-bridge#installation) for development builds.
+Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/inference-bridge/ekjldffogogadhfhgkibgkfdhhikfamd), [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/inference-bridge), or the [App Store (iOS & macOS)](https://apps.apple.com/us/app/inference-bridge/id6836825154). See its [installation guide](https://github.com/SamSamskies/inference-bridge#installation) for development builds.
 
 ### Example Applications
 

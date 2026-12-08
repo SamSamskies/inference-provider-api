@@ -8,7 +8,7 @@ No application backend, API key, or agent SDK is needed — Inference Bridge rou
 
 **Live demo:** [https://samsamskies.github.io/inference-provider-api/research/](https://samsamskies.github.io/inference-provider-api/research/)
 
-1. Install [Inference Bridge](https://github.com/SamSamskies/inference-bridge#installation) ([Chrome Web Store](https://chromewebstore.google.com/detail/inference-bridge/ekjldffogogadhfhgkibgkfdhhikfamd), [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/inference-bridge), or [iOS App Store](https://apps.apple.com/us/app/inference-bridge/id6836825154)) and select a model with reliable function-tool calling.
+1. Install [Inference Bridge](https://github.com/SamSamskies/inference-bridge#installation) ([Chrome Web Store](https://chromewebstore.google.com/detail/inference-bridge/ekjldffogogadhfhgkibgkfdhhikfamd), [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/inference-bridge), or [App Store (iOS & macOS)](https://apps.apple.com/us/app/inference-bridge/id6836825154)) and select a model with reliable function-tool calling.
 2. Open the [live demo](https://samsamskies.github.io/inference-provider-api/research/), or serve the examples locally from the repository root over HTTPS or `localhost`:
 
    ```bash

@@ -8,7 +8,7 @@ Click **Get today’s fact** to fetch a short historical fact for today’s date
 
 ## Try it
 
-1. Install [Inference Bridge](https://github.com/SamSamskies/inference-bridge#installation) ([Chrome Web Store](https://chromewebstore.google.com/detail/inference-bridge/ekjldffogogadhfhgkibgkfdhhikfamd), [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/inference-bridge), or [iOS App Store](https://apps.apple.com/us/app/inference-bridge/id6836825154)) — optional; without it, Chrome’s Prompt API can still run when available.
+1. Install [Inference Bridge](https://github.com/SamSamskies/inference-bridge#installation) ([Chrome Web Store](https://chromewebstore.google.com/detail/inference-bridge/ekjldffogogadhfhgkibgkfdhhikfamd), [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/inference-bridge), or [App Store (iOS & macOS)](https://apps.apple.com/us/app/inference-bridge/id6836825154)) — optional; without it, Chrome’s Prompt API can still run when available.
 2. Open the [live demo](https://samsamskies.github.io/inference-provider-api/prompt-api-fallback/), or serve this folder locally:
 
    ```bash

@@ -6,7 +6,7 @@ A single-page app for bounded transcription and MP3/WAV speech synthesis using `
 
 **Live demo:** [https://samsamskies.github.io/inference-provider-api/speech/](https://samsamskies.github.io/inference-provider-api/speech/)
 
-1. Install [Inference Bridge](https://github.com/SamSamskies/inference-bridge#installation) ([Chrome Web Store](https://chromewebstore.google.com/detail/inference-bridge/ekjldffogogadhfhgkibgkfdhhikfamd), [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/inference-bridge), or [iOS App Store](https://apps.apple.com/us/app/inference-bridge/id6836825154)) with speech support (v0.17.0+), or another injector advertising speech methods.
+1. Install [Inference Bridge](https://github.com/SamSamskies/inference-bridge#installation) ([Chrome Web Store](https://chromewebstore.google.com/detail/inference-bridge/ekjldffogogadhfhgkibgkfdhhikfamd), [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/inference-bridge), or [App Store (iOS & macOS)](https://apps.apple.com/us/app/inference-bridge/id6836825154)) with speech support (v0.17.0+), or another injector advertising speech methods.
 2. Open the live demo, or serve the examples locally from the repository root over HTTPS or `localhost` (not `file:`):
 
    ```bash
