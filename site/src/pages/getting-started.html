@@ -1,0 +1,165 @@
+<!--@meta {"title":"Getting started","description":"Add an IPA-powered feature with feature detection, permission handling, and progressive fallback.","group":"Docs","icon":"book"} -->
+    <div class="docs-layout">
+<!--@sidebar-->
+
+      <main id="main" class="docs-main">
+        <article class="prose">
+          <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <ol><li><a href="/getting-started/">Docs</a></li><li><a href="/getting-started/">Start here</a></li><li aria-current="page">Getting started</li></ol>
+          </nav>
+          <h1>Getting started</h1>
+          <p class="lede">Placeholder: add an IPA-powered feature that works when an injector is installed and degrades gracefully when it isn't. About 10 minutes.</p>
+          <div class="page-meta">
+            <span class="tag">Guide</span>
+            <span>Updated from repo at build time</span>
+            <a href="https://github.com/SamSamskies/inference-provider-api/blob/main/site/src/pages/getting-started.html">Edit this page on GitHub</a>
+          </div>
+
+          <div class="callout">
+            <svg class="icon" aria-hidden="true"><use href="#i-file" /></svg>
+            <p><strong>IPA is an Experimental Draft.</strong> <span>Placeholder: the API may change; it is a proposal, not an adopted browser standard.</span></p>
+          </div>
+
+          <section id="prerequisites" tabindex="-1">
+            <h2>Prerequisites</h2>
+            <ul>
+              <li>Placeholder: a web page served over HTTPS or localhost</li>
+              <li>Placeholder: optional — a compatible injector to test the IPA path (see <a href="/ecosystem/">Ecosystem</a>)</li>
+              <li>Placeholder: optional — <code>npm install ipa-tools</code> for helpers</li>
+            </ul>
+          </section>
+
+          <section id="detect" tabindex="-1">
+            <h2>1. Detect support</h2>
+            <p>Placeholder: check for <code>window.inference?.request</code> before enabling AI UI. Read <code>getFeatures()</code> for optional capabilities; missing flags mean unsupported.</p>
+            <div class="code">
+              <div class="code-head"><span>detect.js</span>
+                <span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="gs-detect" aria-label="Copy detection code"><svg class="icon idle" aria-hidden="true"><use href="#i-copy" /></svg><svg class="icon done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="tip" role="status"></span></span>
+              </div>
+<pre><code id="gs-detect" data-lang="js">const hasIpa = typeof window.inference?.request === "function";
+const features = window.inference?.getFeatures?.() ?? {};
+
+askButton.hidden = !hasIpa;
+if (features.toolCalling) { /* enable tool-powered UI */ }</code></pre>
+            </div>
+          </section>
+
+          <section id="injector" tabindex="-1">
+            <h2>2. Install an injector to test</h2>
+            <p>Placeholder: short pointer only. Detailed extension setup and troubleshooting live on the implementation's own site.</p>
+            <div class="grid" style="--min: 14rem">
+              <a class="card" href="/ecosystem/#implementations">
+                <span class="tag accent" style="align-self:flex-start">Reference</span>
+                <h3>Inference Bridge</h3>
+                <p>Chrome · Firefox · Safari (iOS &amp; macOS)</p>
+                <span class="card-foot"><span class="arrow">Setup on its site ↗</span></span>
+              </a>
+              <a class="card add-yours" href="/ecosystem/">
+                <h3>Other implementations</h3>
+                <p>Placeholder: list grows as independent injectors ship.</p>
+                <span class="card-foot"><span class="arrow">Ecosystem →</span></span>
+              </a>
+            </div>
+          </section>
+
+          <section id="states" tabindex="-1">
+            <h2>3. Handle waiting and permission</h2>
+            <p>Placeholder: the injector owns the permission prompt. Show a pending state until the <code>accepted</code> chunk; it means permission resolved (possibly from an existing grant), not that a prompt appeared.</p>
+            <ol class="states" aria-label="Request lifecycle">
+              <li class="state waiting"><strong><span class="pulse" aria-hidden="true"></span>Waiting</strong><span>Injector may be prompting the user</span></li>
+              <li class="state accepted"><strong><code>accepted</code></strong><span>Provider call may begin</span></li>
+              <li class="state"><strong><code>delta</code></strong><span>Append streamed text</span></li>
+              <li class="state"><strong><code>done</code></strong><span>Final message &amp; usage</span></li>
+              <li class="state error"><strong>Error</strong><span>Check <code>error.code</code></span></li>
+            </ol>
+            <div class="code">
+              <div class="code-head"><span>states.js</span>
+                <span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="gs-states" aria-label="Copy state handling code"><svg class="icon idle" aria-hidden="true"><use href="#i-copy" /></svg><svg class="icon done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="tip" role="status"></span></span>
+              </div>
+<pre><code id="gs-states" data-lang="js">status.textContent = "Waiting for permission…";
+try {
+  for await (const chunk of window.inference.request(req)) {
+    if (chunk.type === "accepted") status.textContent = "Thinking…";
+    else if (chunk.type === "delta") reply.append(chunk.content);
+    else if (chunk.type === "done") status.textContent = "";
+  }
+} catch (error) {
+  if (error.code === "permission_denied") showDenied();
+}</code></pre>
+            </div>
+          </section>
+
+          <section id="fallback" tabindex="-1">
+            <h2>4. Add a progressive fallback</h2>
+            <p>Placeholder: most users won't have an injector yet. <code>createInference()</code> from <code>ipa-tools</code> uses IPA when present and one optional fallback otherwise.</p>
+            <div class="table-wrap" role="region" aria-labelledby="fb-cap" tabindex="0">
+              <table>
+                <caption id="fb-cap">Fallback options</caption>
+                <thead><tr><th scope="col">Option</th><th scope="col">Runs where</th><th scope="col">Notes</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><code>ipa-prompt-api-fallback</code></th><td data-label="Runs where">On-device (Chrome Prompt API)</td><td data-label="Notes">Chat only; disclose model download</td></tr>
+                  <tr><th scope="row">Hosted fallback</th><td data-label="Runs where">Your server</td><td data-label="Notes">You pay and hold data; implement <code>InferenceBackend</code></td></tr>
+                  <tr><th scope="row">None</th><td data-label="Runs where">—</td><td data-label="Notes">Hide AI UI when IPA is unavailable</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="callout warn">
+              <svg class="icon" aria-hidden="true"><use href="#i-shield" /></svg>
+              <p><strong>Fallbacks are not IPA.</strong> <span>Placeholder: no injector permission prompt, no user-chosen provider; never assign a fallback to <code>window.inference</code>.</span></p>
+            </div>
+          </section>
+
+          <section id="example" tabindex="-1">
+            <h2>5. Minimal working example</h2>
+            <p>Placeholder: complete, copyable single-file example.</p>
+            <div class="code">
+              <div class="code-head"><span>index.html</span>
+                <span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="gs-example" aria-label="Copy minimal example"><svg class="icon idle" aria-hidden="true"><use href="#i-copy" /></svg><svg class="icon done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="tip" role="status"></span></span>
+              </div>
+<pre><code id="gs-example" data-lang="html">&lt;button id="ask"&gt;Ask&lt;/button&gt;
+&lt;output id="reply"&gt;&lt;/output&gt;
+&lt;script type="module"&gt;
+  import { createInference } from "https://esm.sh/ipa-tools";
+  const inference = createInference();
+  ask.onclick = async () =&gt; {
+    const { message } = await inference.complete({ /* … */ });
+    reply.textContent = message.content ?? "";
+  };
+&lt;/script&gt;</code></pre>
+            </div>
+          </section>
+
+          <section id="next" tabindex="-1">
+            <h2>Next steps</h2>
+            <div class="grid" style="--min: 13rem">
+              <a class="card" href="/api/"><h3>API reference</h3><p>Types, capabilities, errors.</p></a>
+              <a class="card" href="/tools/#examples"><h3>Examples</h3><p>11 live demos.</p></a>
+              <a class="card" href="/tools/#skill"><h3>Agent skill</h3><p>Build with a coding agent.</p></a>
+            </div>
+          </section>
+
+          <nav class="pager" aria-label="Pagination">
+            <a href="/"><span>← Previous</span>Overview</a>
+            <a class="next" href="/api/"><span>Next →</span>API reference</a>
+          </nav>
+        </article>
+      </main>
+
+      <aside class="docs-toc" aria-labelledby="toc-title">
+        <h2 id="toc-title">On this page</h2>
+        <nav class="toc-nav" aria-labelledby="toc-title">
+          <ul>
+            <li><a href="#prerequisites">Prerequisites</a></li>
+            <li><a href="#detect">1. Detect support</a></li>
+            <li><a href="#injector">2. Install an injector</a></li>
+            <li><a href="#states">3. Waiting &amp; permission</a></li>
+            <li><a href="#fallback">4. Progressive fallback</a></li>
+            <li><a href="#example">5. Minimal example</a></li>
+            <li><a href="#next">Next steps</a></li>
+          </ul>
+          <ul class="toc-extra">
+            <li><a href="https://github.com/SamSamskies/inference-provider-api/blob/main/site/src/pages/getting-started.html">Edit on GitHub</a></li>
+          </ul>
+        </nav>
+      </aside>
+    </div>

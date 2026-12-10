@@ -1,0 +1,88 @@
+<!--@meta {"title":"FAQ","description":"Frequently asked questions about privacy, billing, and how IPA compares to other browser AI approaches.","group":"Resources","icon":"book"} -->
+    <main id="main">
+      <section class="page-hero">
+        <div class="wrap">
+          <p class="eyebrow">FAQ</p>
+          <h1>Frequently asked questions.</h1>
+          <p class="lede">Placeholder: privacy, security, cost, and how IPA relates to other browser AI efforts.</p>
+        </div>
+      </section>
+
+      <section class="section" aria-label="Questions">
+        <div class="wrap" style="max-inline-size:48rem">
+          <section class="faq faq-group" id="faq-privacy-group" aria-labelledby="faq-privacy">
+            <h2 id="faq-privacy">Privacy &amp; security</h2>
+            <details>
+              <summary>Can a website see my API keys?</summary>
+              <div class="answer"><p>Placeholder answer: no — keys stay in the injector; pages never receive them.</p></div>
+            </details>
+            <details>
+              <summary>Who decides which provider sees my data?</summary>
+              <div class="answer"><p>Placeholder answer: the user, via the injector's origin-scoped permission and routing.</p></div>
+            </details>
+            <details>
+              <summary>What does the permission prompt cover?</summary>
+              <div class="answer"><p>Placeholder answer: per origin, method, and capability. It does not approve side effects your page executes from tool calls.</p></div>
+            </details>
+          </section>
+
+          <section class="faq faq-group" id="faq-cost-group" aria-labelledby="faq-cost">
+            <h2 id="faq-cost">Pricing &amp; billing</h2>
+            <details>
+              <summary>Who pays for inference?</summary>
+              <div class="answer"><p>Placeholder answer: whoever owns the provider account the user selects. Billing is a non-goal of IPA. Hosted fallbacks are paid by the app operator.</p></div>
+            </details>
+          </section>
+
+          <section class="faq faq-group compare" id="faq-compare-group" aria-labelledby="faq-compare">
+            <h2 id="faq-compare">How IPA compares</h2>
+            <details>
+              <summary>How is this different from Chrome's Built-in AI / Prompt API?</summary>
+              <div class="answer"><p>Placeholder answer: <code>LanguageModel</code> runs a browser-chosen on-device model; IPA lets the user route to any cloud or local provider. They compose — the Prompt API can be a fallback.</p></div>
+            </details>
+            <details>
+              <summary>How is this different from WebLLM, WebGPU, or WebNN?</summary>
+              <div class="answer"><p>Placeholder answer: those run model weights in the page; IPA is a request interface and doesn't ship weights.</p></div>
+            </details>
+            <details>
+              <summary>Why not just "bring your own key"?</summary>
+              <div class="answer"><p>Placeholder answer: BYOK hands secrets to every app; IPA keeps them with the user's injector.</p></div>
+            </details>
+            <details>
+              <summary>What does NIP-07 have to do with this?</summary>
+              <div class="answer"><p>Placeholder answer: design inspiration — NIP-07 separates Nostr apps from key management via an injected <code>window.nostr</code>.</p></div>
+            </details>
+
+            <div class="table-wrap" role="region" aria-labelledby="cmp-cap" tabindex="0" style="margin-block-start:1.5rem">
+              <table>
+                <caption id="cmp-cap">At a glance</caption>
+                <thead><tr><th scope="col">Approach</th><th scope="col">Who picks the model</th><th scope="col">Keys in app</th><th scope="col">Runs</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">IPA</th><td data-label="Who picks the model">User</td><td data-label="Keys in app">No</td><td data-label="Runs">Cloud or local</td></tr>
+                  <tr><th scope="row">Prompt API</th><td data-label="Who picks the model">Browser</td><td data-label="Keys in app">No</td><td data-label="Runs">On device</td></tr>
+                  <tr><th scope="row">WebLLM / WebGPU</th><td data-label="Who picks the model">App</td><td data-label="Keys in app">No</td><td data-label="Runs">In page</td></tr>
+                  <tr><th scope="row">BYOK</th><td data-label="Who picks the model">App / user</td><td data-label="Keys in app">Yes</td><td data-label="Runs">Cloud</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="faq faq-group" id="faq-status-group" aria-labelledby="faq-status">
+            <h2 id="faq-status">Status</h2>
+            <details>
+              <summary>Is IPA a web standard?</summary>
+              <div class="answer"><p>Placeholder answer: no — it's an Experimental Draft proposal, not adopted by any standards body or browser vendor.</p></div>
+            </details>
+            <details>
+              <summary>Is IPA tied to Inference Bridge?</summary>
+              <div class="answer"><p>Placeholder answer: no — Inference Bridge is one reference implementation; anyone can implement the spec.</p></div>
+            </details>
+          </section>
+
+          <div class="callout" style="margin-block-start:3rem">
+            <svg class="icon" aria-hidden="true"><use href="#i-github" /></svg>
+            <p><strong>Still have a question?</strong> <a href="https://github.com/SamSamskies/inference-provider-api/issues">Open a GitHub issue</a>.</p>
+          </div>
+        </div>
+      </section>
+    </main>
