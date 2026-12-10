@@ -216,7 +216,7 @@ function buildLlmsTxt(pageEntries) {
     "",
     "> An open proposed browser API (Experimental Draft) for provider-agnostic, user-controlled AI inference on the web via `window.inference`. Applications send requests without API keys; the user's browser or extension handles origin-scoped permission and routes to cloud or local providers.",
     "",
-    "All documentation pages are also available as clean Markdown by appending `.md` to the route (or fetching `/spec.md`).",
+    "All documentation pages are also available as clean Markdown sibling files (for example `/getting-started/` → `/getting-started.md`, `/` → `/index.md`, and `/spec/` → `/spec.md`).",
     "",
     "## Documentation",
     "",
