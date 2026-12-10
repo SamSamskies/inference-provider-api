@@ -2,7 +2,7 @@
 import { Marked } from "marked";
 import { createHighlighter } from "shiki";
 
-const SHIKI_THEME = "github-dark-default";
+const SHIKI_THEME = "tokyo-night";
 const SHIKI_LANGS = ["js", "ts", "html", "bash", "json", "css", "markdown"];
 
 const LANG_ALIASES = new Map([

@@ -37,10 +37,16 @@
   --draft-soft: light-dark(oklch(96% 0.04 85), oklch(27% 0.04 75));
   --danger: light-dark(oklch(52% 0.18 25), oklch(75% 0.14 25));
 
-  --code-bg: #0f1115;
-  --code-line: #252a33;
-  --code-ink: #e3e6eb;
-  --code-muted: #7d8592;
+  --code-bg: light-dark(#0f1115, #14171f);
+  --code-bar: light-dark(#14171d, #1a1e28);
+  --code-line: light-dark(#252a33, #2d3442);
+  --code-ink: #e5e8ee;
+  --code-muted: #848d9d;
+  --code-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05),
+    0 12px 32px -16px light-dark(rgb(15 17 21 / 0.25), rgb(0 0 0 / 0.7));
+  --hero-code-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 0 0 1px light-dark(transparent, oklch(72% 0.1 266 / 0.14)),
+    0 24px 60px -24px light-dark(rgb(15 17 21 / 0.35), oklch(32% 0.09 266 / 0.45));
 
   --font: "Geist", ui-sans-serif, system-ui, sans-serif;
   --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -780,6 +786,7 @@ a.chip:hover {
   background: var(--code-bg);
   color: var(--code-ink);
   border: 1px solid var(--code-line);
+  box-shadow: var(--code-shadow);
   overflow: hidden;
 
   .code-head {
@@ -788,6 +795,7 @@ a.chip:hover {
     gap: 0.75rem;
     min-block-size: 2.5rem;
     padding: 0 0.5rem 0 1rem;
+    background: var(--code-bar);
     border-block-end: 1px solid var(--code-line);
     font-family: var(--mono);
     font-size: 0.75rem;
@@ -1107,12 +1115,17 @@ a.card {
 }
 
 /* Live stream visual under the hero code */
+.hero .code {
+  box-shadow: var(--hero-code-shadow);
+}
+
 .stream {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
   align-items: center;
   padding: 0.85rem 1rem;
+  background: var(--code-bar);
   border-block-start: 1px solid var(--code-line);
   font-family: var(--mono);
   font-size: 0.6875rem;
