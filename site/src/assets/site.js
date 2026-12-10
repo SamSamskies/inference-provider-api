@@ -343,6 +343,45 @@ if (hasInvokers) {
   });
 }
 
+// --- Copy full page as Markdown (fetched from emitted .md route) ----------
+const markdownCache = new Map();
+
+function fetchMarkdown(url) {
+  if (!markdownCache.has(url)) {
+    const promise = fetch(url).then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.text();
+    }).catch((err) => {
+      markdownCache.delete(url);
+      throw err;
+    });
+    markdownCache.set(url, promise);
+  }
+  return markdownCache.get(url);
+}
+
+async function copyMarkdown(button, url) {
+  try {
+    if (navigator.clipboard?.write && typeof ClipboardItem !== "undefined") {
+      const blobPromise = fetchMarkdown(url).then((text) => new Blob([text], { type: "text/plain" }));
+      await navigator.clipboard.write([new ClipboardItem({ "text/plain": blobPromise })]);
+    } else {
+      const text = await fetchMarkdown(url);
+      await navigator.clipboard.writeText(text);
+    }
+    report(button, true);
+  } catch {
+    report(button, false);
+  }
+}
+
+document.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-copy-markdown]");
+  if (!button) return;
+  const url = button.getAttribute("data-copy-markdown");
+  if (url) copyMarkdown(button, url);
+});
+
 // --- Disclosure buttons (docs sidebar on narrow screens) --------------------
 for (const button of document.querySelectorAll("[data-disclosure]")) {
   const panel = document.getElementById(button.getAttribute("aria-controls"));

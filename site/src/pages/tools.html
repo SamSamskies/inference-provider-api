@@ -123,12 +123,13 @@ const status = await inference.probe();
         <div class="wrap">
           <div class="section-head">
             <h2 id="agents-title">For agents &amp; tooling</h2>
-            <p>Placeholder: machine-readable outputs generated at build time from the same sources (coming in #102).</p>
+            <p>Machine-readable outputs generated at build time from the canonical spec, skill, and docs.</p>
           </div>
           <div class="grid" style="--min: 14rem">
-            <div class="card"><span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-file" /></svg></span><h3><code>llms.txt</code></h3><p>Index of docs for LLMs.</p></div>
-            <div class="card"><span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-file" /></svg></span><h3><code>llms-full.txt</code></h3><p>Docs + SPEC.md + skill, concatenated.</p></div>
-            <div class="card"><span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-code" /></svg></span><h3>Markdown per page</h3><p>Append <code>.md</code> to any docs URL.</p></div>
+            <a class="card" href="/llms.txt"><span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-file" /></svg></span><h3><code>llms.txt</code></h3><p>Concise index of docs, spec, and skill for LLMs.</p><span class="card-foot"><span class="arrow">Open /llms.txt →</span></span></a>
+            <a class="card" href="/llms-full.txt"><span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-file" /></svg></span><h3><code>llms-full.txt</code></h3><p>Full site docs, canonical SPEC.md, and skill combined.</p><span class="card-foot"><span class="arrow">Open /llms-full.txt →</span></span></a>
+            <a class="card" href="/spec.md"><span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-code" /></svg></span><h3>Markdown per page</h3><p>Fetch sibling files like <code>/spec.md</code>, <code>/api.md</code>, or <code>/index.md</code>.</p><span class="card-foot"><span class="arrow">Open /spec.md →</span></span></a>
+            <a class="card" href="/skills/build-with-ipa/SKILL.md"><span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-layers" /></svg></span><h3><code>SKILL.md</code></h3><p>Raw <code>build-with-ipa</code> skill instructions.</p><span class="card-foot"><span class="arrow">Open SKILL.md →</span></span></a>
           </div>
         </div>
       </section>
