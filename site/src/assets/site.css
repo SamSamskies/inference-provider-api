@@ -829,6 +829,23 @@ a.chip:hover {
   display: inline-flex;
 }
 
+.copy-button,
+[data-copy-markdown] {
+  .done {
+    display: none;
+  }
+
+  &[data-copied] {
+    .idle {
+      display: none;
+    }
+    .done {
+      display: block;
+      color: var(--signal);
+    }
+  }
+}
+
 .copy-button {
   display: inline-grid;
   place-items: center;
@@ -844,20 +861,6 @@ a.chip:hover {
   &:hover {
     opacity: 1;
     background: rgb(255 255 255 / 0.06);
-  }
-
-  .done {
-    display: none;
-  }
-
-  &[data-copied] {
-    .idle {
-      display: none;
-    }
-    .done {
-      display: block;
-      color: var(--signal);
-    }
   }
 }
 
@@ -1880,6 +1883,36 @@ a.card {
   a {
     color: var(--muted);
   }
+
+  .copy .tip {
+    inset-inline-start: 0;
+    inset-inline-end: auto;
+  }
+}
+
+.meta-action,
+.toc-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+
+  .icon {
+    inline-size: 0.875rem;
+    block-size: 0.875rem;
+  }
+
+  &:hover {
+    color: var(--ink);
+  }
 }
 
 .callout {
@@ -2171,6 +2204,11 @@ a.card {
     }
   }
 
+  .toc-sub a {
+    padding-inline-start: 1.5rem;
+    font-size: 0.78rem;
+  }
+
   .toc-extra {
     margin-block-start: 1.5rem;
     padding-block-start: 1rem;
@@ -2183,6 +2221,11 @@ a.card {
       padding: 0;
       border: 0;
       margin: 0;
+    }
+
+    .copy .tip {
+      inset-inline-start: 0;
+      inset-inline-end: auto;
     }
   }
 }
@@ -2322,6 +2365,7 @@ a.card {
 
   .actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.5rem;
     margin-inline-start: auto;
   }
@@ -2329,6 +2373,11 @@ a.card {
   .btn {
     min-block-size: 2.25rem;
     font-size: 0.8125rem;
+  }
+
+  .copy-md-btn .icon {
+    inline-size: 0.95rem;
+    block-size: 0.95rem;
   }
 }
 
@@ -2341,6 +2390,17 @@ a.card {
     align-items: baseline;
     border-block-start: 1px solid var(--line);
     padding-block-start: 2rem;
+  }
+
+  h3,
+  h4 {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+  }
+
+  :is(h2, h3, h4):focus:not(:focus-visible) {
+    outline: none;
   }
 
   h2 .secnum {
@@ -2359,6 +2419,8 @@ a.card {
   }
 
   h2:hover .anchor,
+  h3:hover .anchor,
+  h4:hover .anchor,
   .anchor:focus-visible {
     opacity: 1;
   }

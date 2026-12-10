@@ -1,23 +1,35 @@
 // Static site builder for the Inference Provider API website.
-// Reads site/src/** and writes clean URLs + assets + search-index.json to site/dist/.
+// Reads site/src/**, SPEC.md, and skills/build-with-ipa/SKILL.md and writes
+// clean URLs, assets, search-index.json, llms.txt, llms-full.txt, and .md routes to site/dist/.
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createHighlighterInstance, escapeHtml, highlightCode, unescapeHtml } from "./lib/markdown.mjs";
+import { htmlToMarkdown } from "./lib/html-to-md.mjs";
+import {
+  createHighlighterInstance,
+  escapeHtml,
+  highlightCode,
+  renderSpecMarkdown,
+  unescapeHtml,
+} from "./lib/markdown.mjs";
 
 const SITE_DIR = dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = dirname(SITE_DIR);
+const SPEC_PATH = join(REPO_ROOT, "SPEC.md");
+const SKILL_PATH = join(REPO_ROOT, "skills", "build-with-ipa", "SKILL.md");
 const SRC_DIR = join(SITE_DIR, "src");
 const PAGES_DIR = join(SRC_DIR, "pages");
 const DIST_DIR = join(SITE_DIR, "dist");
+const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/+$/, "");
 
 const ROUTES = [
-  { file: "index.html", route: "/", out: "index.html" },
-  { file: "getting-started.html", route: "/getting-started/", out: "getting-started/index.html" },
-  { file: "api.html", route: "/api/", out: "api/index.html" },
-  { file: "spec.html", route: "/spec/", out: "spec/index.html" },
-  { file: "tools.html", route: "/tools/", out: "tools/index.html" },
-  { file: "ecosystem.html", route: "/ecosystem/", out: "ecosystem/index.html" },
-  { file: "faq.html", route: "/faq/", out: "faq/index.html" },
+  { file: "index.html", route: "/", out: "index.html", mdOut: "index.md" },
+  { file: "getting-started.html", route: "/getting-started/", out: "getting-started/index.html", mdOut: "getting-started.md" },
+  { file: "api.html", route: "/api/", out: "api/index.html", mdOut: "api.md" },
+  { file: "spec.html", route: "/spec/", out: "spec/index.html", mdOut: "spec.md" },
+  { file: "tools.html", route: "/tools/", out: "tools/index.html", mdOut: "tools.md" },
+  { file: "ecosystem.html", route: "/ecosystem/", out: "ecosystem/index.html", mdOut: "ecosystem.md" },
+  { file: "faq.html", route: "/faq/", out: "faq/index.html", mdOut: "faq.md" },
 ];
 
 function parsePageMeta(source, filename) {
@@ -111,7 +123,10 @@ function extractSearchEntries(fullHtml, meta, route) {
     const headingMatch = body.match(/<h[1-3][^>]*>([\s\S]*?)<\/h[1-3]>/i);
     if (!headingMatch) continue;
 
-    const title = stripTags(headingMatch[1]).replace(/#$/, "").trim();
+    const cleanHeadingHtml = headingMatch[1]
+      .replace(/<span\b[^>]*class="secnum"[^>]*>[\s\S]*?<\/span>/gi, "")
+      .replace(/<a\b[^>]*class="anchor"[^>]*>[\s\S]*?<\/a>/gi, "");
+    const title = stripTags(cleanHeadingHtml).replace(/#$/, "").trim();
     const text = stripTags(body);
     if (!title || !text) continue;
 
@@ -161,9 +176,103 @@ function extractSearchEntries(fullHtml, meta, route) {
   return entries;
 }
 
+function renderSpecNavigation(headings) {
+  const sidebarItems = headings
+    .filter((h) => h.level === 2)
+    .map((h) => `            <li><a href="#${h.id}">${h.sectionNumber}. ${escapeHtml(h.text)}</a></li>`)
+    .join("\n");
+
+  const tocItems = headings
+    .filter((h) => h.level === 2 || h.level === 3)
+    .map((h) => {
+      const cls = h.level === 3 ? ' class="toc-sub"' : "";
+      return `            <li${cls}><a href="#${h.id}">${escapeHtml(h.text)}</a></li>`;
+    })
+    .join("\n");
+
+  return { sidebarItems, tocItems };
+}
+
+function formatSiteUrl(path) {
+  return SITE_URL ? `${SITE_URL}${path}` : path;
+}
+
+function stripYamlFrontmatter(markdown) {
+  return markdown.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n*/, "");
+}
+
+function buildLlmsTxt(pageEntries) {
+  const byFile = new Map(pageEntries.map((p) => [p.file, p]));
+  const docFiles = ["index.html", "getting-started.html", "api.html", "tools.html", "ecosystem.html", "faq.html"];
+  const docLines = docFiles
+    .map((file) => {
+      const entry = byFile.get(file);
+      return `- [${entry.meta.title}](${formatSiteUrl(`/${entry.mdOut}`)}): ${entry.meta.description}`;
+    })
+    .join("\n");
+
+  return [
+    "# Inference Provider API (IPA)",
+    "",
+    "> An open proposed browser API (Experimental Draft) for provider-agnostic, user-controlled AI inference on the web via `window.inference`. Applications send requests without API keys; the user's browser or extension handles origin-scoped permission and routes to cloud or local providers.",
+    "",
+    "All documentation pages are also available as clean Markdown by appending `.md` to the route (or fetching `/spec.md`).",
+    "",
+    "## Documentation",
+    "",
+    docLines,
+    "",
+    "## Specification",
+    "",
+    `- [Inference Provider API Specification (SPEC.md)](${formatSiteUrl("/spec.md")}): Canonical normative specification (Experimental Draft) covering types, behavior, errors, feature discovery, capabilities, and security.`,
+    "",
+    "## Agent Skill & Full Context",
+    "",
+    `- [build-with-ipa Skill (SKILL.md)](${formatSiteUrl("/skills/build-with-ipa/SKILL.md")}): Coding-agent skill for integrating \`window.inference\` into web apps.`,
+    `- [Full documentation bundle (llms-full.txt)](${formatSiteUrl("/llms-full.txt")}): Combined single-file context containing all site docs, canonical SPEC.md, and the build-with-ipa skill.`,
+    "",
+    "## Optional",
+    "",
+    "- [GitHub Repository](https://github.com/SamSamskies/inference-provider-api): Source repository, TypeScript packages (`ipa-tools`, `ipa-prompt-api-fallback`), and live examples.",
+    "- [Live Examples Gallery](https://samsamskies.github.io/inference-provider-api/): Interactive demos covering chat, tool calling, hosted search, images, typed decisions, speech, and Prompt API fallback.",
+    "- [SPEC.md Commit History](https://github.com/SamSamskies/inference-provider-api/commits/main/SPEC.md): Canonical change history for the Experimental Draft specification.",
+    "",
+  ].join("\n");
+}
+
+function buildLlmsFullTxt(docMarkdowns, specMarkdown, skillMarkdown) {
+  const cleanSkill = stripYamlFrontmatter(skillMarkdown).trim();
+  const sections = [
+    [
+      "# Inference Provider API — Full Documentation Context",
+      "",
+      "Combined machine-readable context generated from the website documentation, canonical `SPEC.md`, and `skills/build-with-ipa/SKILL.md`.",
+    ].join("\n"),
+    ...docMarkdowns.map(({ route, mdOut, markdown }) => [
+      `Source: ${formatSiteUrl(`/${mdOut}`)} (HTML: ${formatSiteUrl(route)})`,
+      "",
+      markdown.trim(),
+    ].join("\n")),
+    [
+      `Source: ${formatSiteUrl("/spec.md")} (HTML: ${formatSiteUrl("/spec/")})`,
+      "",
+      specMarkdown.trim(),
+    ].join("\n"),
+    [
+      `Source: ${formatSiteUrl("/skills/build-with-ipa/SKILL.md")}`,
+      "",
+      cleanSkill,
+    ].join("\n"),
+  ];
+
+  return `${sections.join("\n\n---\n\n")}\n`;
+}
+
 export async function buildSite() {
   const baseLayout = readFileSync(join(SRC_DIR, "layouts", "base.html"), "utf8");
   const sidebarLayout = readFileSync(join(SRC_DIR, "layouts", "sidebar.html"), "utf8");
+  const specMarkdown = readFileSync(SPEC_PATH, "utf8");
+  const skillMarkdown = readFileSync(SKILL_PATH, "utf8");
 
   rmSync(DIST_DIR, { recursive: true, force: true });
   mkdirSync(join(DIST_DIR, "assets"), { recursive: true });
@@ -173,6 +282,9 @@ export async function buildSite() {
 
   const highlighter = await createHighlighterInstance();
   const searchEntries = [];
+  const docMarkdowns = [];
+  const pageEntries = [];
+  let markdownFiles = 0;
 
   try {
     const knownFiles = new Set(ROUTES.map((r) => r.file));
@@ -182,18 +294,42 @@ export async function buildSite() {
       }
     }
 
+    const renderedSpec = renderSpecMarkdown(specMarkdown, {
+      highlighter,
+      repoRoot: REPO_ROOT,
+    });
+    const specNav = renderSpecNavigation(renderedSpec.headings);
+
     for (const entry of ROUTES) {
       const source = readFileSync(join(PAGES_DIR, entry.file), "utf8");
       const { meta, body } = parsePageMeta(source, entry.file);
+      pageEntries.push({ ...entry, meta });
 
       const pageTitle = entry.route === "/"
         ? meta.title
         : `${meta.title} — Inference Provider API`;
 
-      const renderedBody = highlightCodeBlocks(
-        body.replace("<!--@sidebar-->", markCurrentNav(sidebarLayout, entry.route)),
-        highlighter,
-      );
+      let preparedBody = body.replace("<!--@sidebar-->", markCurrentNav(sidebarLayout, entry.route));
+
+      if (entry.route === "/spec/") {
+        preparedBody = preparedBody
+          .replace("<!--@spec-sidebar-->", specNav.sidebarItems)
+          .replace("<!--@spec-title-->", escapeHtml(renderedSpec.title))
+          .replace("<!--@spec-lede-->", renderedSpec.ledeHtml)
+          .replace("<!--@spec-status-->", escapeHtml(renderedSpec.status))
+          .replace("<!--@spec-body-->", renderedSpec.html)
+          .replace("<!--@spec-toc-->", specNav.tocItems);
+
+        writeFileSync(join(DIST_DIR, entry.mdOut), specMarkdown, "utf8");
+        markdownFiles += 1;
+      } else {
+        const pageMarkdown = htmlToMarkdown(body, { title: meta.title });
+        writeFileSync(join(DIST_DIR, entry.mdOut), pageMarkdown, "utf8");
+        docMarkdowns.push({ route: entry.route, mdOut: entry.mdOut, markdown: pageMarkdown });
+        markdownFiles += 1;
+      }
+
+      const renderedBody = highlightCodeBlocks(preparedBody, highlighter);
 
       let html = baseLayout
         .replaceAll("<!--@title-->", escapeHtml(pageTitle))
@@ -209,15 +345,28 @@ export async function buildSite() {
       searchEntries.push(...extractSearchEntries(html, meta, entry.route));
     }
 
+    const skillOutPath = join(DIST_DIR, "skills", "build-with-ipa", "SKILL.md");
+    mkdirSync(dirname(skillOutPath), { recursive: true });
+    writeFileSync(skillOutPath, skillMarkdown, "utf8");
+    markdownFiles += 1;
+
+    writeFileSync(join(DIST_DIR, "llms.txt"), buildLlmsTxt(pageEntries), "utf8");
+    writeFileSync(
+      join(DIST_DIR, "llms-full.txt"),
+      buildLlmsFullTxt(docMarkdowns, specMarkdown, skillMarkdown),
+      "utf8",
+    );
     writeFileSync(join(DIST_DIR, "search-index.json"), JSON.stringify(searchEntries), "utf8");
   } finally {
     highlighter.dispose();
   }
 
-  return { routes: ROUTES.length, searchEntries: searchEntries.length };
+  return { routes: ROUTES.length, markdownFiles, searchEntries: searchEntries.length };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const result = await buildSite();
-  console.log(`Built ${result.routes} pages and ${result.searchEntries} search entries into site/dist/`);
+  console.log(
+    `Built ${result.routes} pages, ${result.markdownFiles} markdown files, and ${result.searchEntries} search entries into site/dist/`,
+  );
 }
