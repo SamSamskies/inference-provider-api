@@ -49,6 +49,10 @@ for (const route of ROUTE_TO_FILE.keys()) {
     `Missing search-index entries for route ${route}`,
   );
 }
+assert.ok(
+  searchIndex.some((entry) => entry.url === "/faq/#faq-privacy-group"),
+  "Nested FAQ privacy group should be indexed for deep-link search",
+);
 
 const pageIds = new Map();
 const pageHtml = new Map();

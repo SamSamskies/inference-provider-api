@@ -67,21 +67,47 @@ function stripTags(html) {
     .trim();
 }
 
+function extractIdSections(html) {
+  const sections = [];
+  const openRe = /<section\b([^>]*)>/gi;
+  let openMatch;
+  while ((openMatch = openRe.exec(html)) !== null) {
+    const attrs = openMatch[1];
+    const idMatch = attrs.match(/\bid="([^"]+)"/);
+    if (!idMatch) continue;
+
+    const bodyStart = openMatch.index + openMatch[0].length;
+    let depth = 1;
+    const tagRe = /<\/?section\b[^>]*>/gi;
+    tagRe.lastIndex = bodyStart;
+    let bodyEnd = -1;
+    let tagMatch;
+    while ((tagMatch = tagRe.exec(html)) !== null) {
+      if (/^<\/section/i.test(tagMatch[0])) {
+        depth -= 1;
+        if (depth === 0) {
+          bodyEnd = tagMatch.index;
+          break;
+        }
+      } else {
+        depth += 1;
+      }
+    }
+    if (bodyEnd === -1) continue;
+    sections.push({ id: idMatch[1], body: html.slice(bodyStart, bodyEnd) });
+  }
+  return sections;
+}
+
 function extractSearchEntries(fullHtml, meta, route) {
   const mainMatch = fullHtml.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i);
   if (!mainMatch) return [];
   const mainHtml = mainMatch[1];
 
   const entries = [];
-  const sectionRegex = /<section\b([^>]*)>([\s\S]*?)<\/section>/gi;
   const seenUrls = new Set();
 
-  for (const match of mainHtml.matchAll(sectionRegex)) {
-    const attrs = match[1];
-    const body = match[2];
-    const idMatch = attrs.match(/\bid="([^"]+)"/);
-    if (!idMatch) continue;
-    const id = idMatch[1];
+  for (const { id, body } of extractIdSections(mainHtml)) {
     const headingMatch = body.match(/<h[1-3][^>]*>([\s\S]*?)<\/h[1-3]>/i);
     if (!headingMatch) continue;
 
