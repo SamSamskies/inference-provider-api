@@ -1,0 +1,69 @@
+<!--@meta {"title":"Ecosystem","description":"Compatible IPA implementations, apps using IPA, and helper libraries.","group":"Resources","icon":"plug"} -->
+    <main id="main">
+      <section class="page-hero">
+        <div class="wrap">
+          <p class="eyebrow">Ecosystem</p>
+          <h1>Implementations and apps.</h1>
+          <p class="lede">Placeholder: IPA is vendor-neutral. Any browser or extension can implement it; independent implementations are listed on equal terms.</p>
+        </div>
+      </section>
+
+      <section class="section" id="implementations" aria-labelledby="impl-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="impl-title">Compatible implementations</h2>
+            <p>Placeholder: injectors that provide <code>window.inference</code>. Setup and troubleshooting live on each implementation's own site.</p>
+          </div>
+
+          <article class="impl">
+            <div class="media-ph impl-logo">logo</div>
+            <div>
+              <h3 style="margin:0 0 .35rem;font-size:1.25rem">Inference Bridge <span class="tag accent">Reference implementation</span></h3>
+              <p style="color:var(--muted);margin:0">Placeholder: browser extension that injects <code>window.inference</code> and connects to local or cloud providers.</p>
+              <div class="platforms">
+                <span class="chip">Chrome</span><span class="chip">Firefox</span><span class="chip">Safari · iOS</span><span class="chip">Safari · macOS</span>
+              </div>
+              <p style="font-size:.875rem;color:var(--faint);margin:0">Capabilities advertised: toolCalling · webSearch · imageInput · … (confirm at build)</p>
+            </div>
+            <div class="actions">
+              <a class="btn primary" href="https://github.com/SamSamskies/inference-bridge#installation">Install ↗</a>
+              <a class="btn" href="https://github.com/SamSamskies/inference-bridge">Setup guide ↗</a>
+            </div>
+          </article>
+
+          <div class="card add-yours" style="margin-block-start:1.25rem">
+            <h3>Building an injector?</h3>
+            <p>Placeholder: open a PR to be listed. Implementer guide and conformance checklist arrive in Phase 2.</p>
+            <span class="card-foot"><a href="https://github.com/SamSamskies/inference-provider-api/issues/new">Propose a listing →</a></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section alt" id="apps" aria-labelledby="apps-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="apps-title">Apps using IPA</h2>
+            <p>Placeholder: production apps that use IPA first, with a fallback when no injector is installed.</p>
+          </div>
+          <div class="grid" style="--min: 18rem">
+            <a class="card example-card" href="https://trendingnostr.vercel.app"><div class="media-ph">screenshot</div><div class="body"><h3>Trending Nostr</h3><p>Trending notes with Ask AI.</p><div class="card-foot"><span class="tag signal">IPA-first</span><span class="tag">hosted fallback</span></div></div></a>
+            <a class="card example-card" href="https://advancednostrsearch.vercel.app"><div class="media-ph">screenshot</div><div class="body"><h3>Advanced Nostr Search</h3><p>Search plus Ask AI.</p><div class="card-foot"><span class="tag signal">IPA-first</span><span class="tag">hosted fallback</span></div></div></a>
+            <div class="card example-card add-yours"><div class="media-ph">your app</div><div class="body"><h3>Your app here</h3><p>Placeholder: submission criteria.</p><div class="card-foot"><a href="https://github.com/SamSamskies/inference-provider-api/issues/new">Submit →</a></div></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="libraries" aria-labelledby="libs-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="libs-title">Libraries &amp; helpers</h2>
+            <p>Placeholder: first-party packages today; third-party helpers listed as they appear.</p>
+          </div>
+          <div class="grid" style="--min: 15rem">
+            <a class="card" href="/tools/#ipa-tools"><h3><code>ipa-tools</code></h3><p>Helpers and types.</p></a>
+            <a class="card" href="/tools/#ipa-prompt-api-fallback"><h3><code>ipa-prompt-api-fallback</code></h3><p>Prompt API fallback backend.</p></a>
+            <div class="card add-yours"><h3>Community helpers</h3><p>Placeholder: Phase 2.</p></div>
+          </div>
+        </div>
+      </section>
+    </main>

@@ -1,0 +1,120 @@
+<!--@meta {"title":"Specification","description":"Canonical Inference Provider API specification (Experimental Draft).","group":"Specification","icon":"hash"} -->
+    <div class="docs-layout">
+      <aside class="docs-sidebar" aria-label="Specification contents">
+        <button class="sidebar-toggle" type="button" aria-expanded="true" aria-controls="sidebar-nav" data-disclosure="(width < 56rem)">
+          <svg class="icon" aria-hidden="true"><use href="#i-file" /></svg>
+          Spec contents
+          <svg class="icon chev" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </button>
+        <nav id="sidebar-nav" class="sidebar-nav" aria-label="Spec sections">
+          <h2>SPEC.md</h2>
+          <ul>
+            <li><a href="#example">1. Example</a></li>
+            <li><a href="#types">2. Types</a></li>
+            <li><a href="#behavior">3. Behavior</a></li>
+            <li><a href="#errors">4. Errors</a></li>
+            <li><a href="#feature-discovery">5. Feature discovery</a></li>
+            <li><a href="#security">12. Security</a></li>
+          </ul>
+        </nav>
+      </aside>
+
+      <main id="main" class="docs-main">
+        <article class="prose spec-body">
+          <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <ol><li><a href="/getting-started/">Docs</a></li><li aria-current="page">Specification</li></ol>
+          </nav>
+          <h1>Inference Provider API</h1>
+          <p class="lede"><code>window.inference</code> capability for web browsers.</p>
+
+          <div class="spec-banner">
+            <dl>
+              <div><dt>Status</dt><dd><span class="status-pill">Experimental Draft</span></dd></div>
+              <div><dt>Last changed</dt><dd>Rendered from repository <code>SPEC.md</code></dd></div>
+              <div><dt>Source</dt><dd><a href="https://github.com/SamSamskies/inference-provider-api/blob/main/SPEC.md">SPEC.md</a></dd></div>
+            </dl>
+            <div class="actions">
+              <a class="btn" href="https://github.com/SamSamskies/inference-provider-api/commits/main/SPEC.md">History</a>
+              <a class="btn" href="https://raw.githubusercontent.com/SamSamskies/inference-provider-api/main/SPEC.md">Raw Markdown</a>
+            </div>
+          </div>
+
+          <div class="callout">
+            <svg class="icon" aria-hidden="true"><use href="#i-book" /></svg>
+            <p><strong>Single source of truth.</strong> <span>Placeholder: this page will be rendered directly from SPEC.md on every build. There is no separate copy and no version numbering yet; use GitHub history to see changes.</span></p>
+          </div>
+
+          <section id="example" tabindex="-1">
+            <h2><span class="secnum">1</span>Example<a class="anchor" href="#example" aria-label="Link to Example">#</a></h2>
+            <p>Placeholder: rendered spec Markdown begins here. Headings get numbers and anchor links; code blocks get the shared code style.</p>
+            <div class="code">
+              <div class="code-head"><span>ts</span>
+                <span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="spec-ex" aria-label="Copy spec example"><svg class="icon idle" aria-hidden="true"><use href="#i-copy" /></svg><svg class="icon done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="tip" role="status"></span></span>
+              </div>
+<pre><code id="spec-ex" data-lang="ts">for await (const chunk of window.inference.request({
+  method: "chat",
+  messages: [{ role: "user", content: "Hello" }],
+})) { /* … */ }</code></pre>
+            </div>
+          </section>
+
+          <section id="types" tabindex="-1">
+            <h2><span class="secnum">2</span>Types<a class="anchor" href="#types" aria-label="Link to Types">#</a></h2>
+            <p>Placeholder: long TypeScript block from SPEC.md, rendered as-is with syntax highlighting.</p>
+            <div class="media-ph" style="--ratio: 16/6">~340 lines of type definitions rendered from SPEC.md</div>
+          </section>
+
+          <section id="behavior" tabindex="-1">
+            <h2><span class="secnum">3</span>Behavior<a class="anchor" href="#behavior" aria-label="Link to Behavior">#</a></h2>
+            <ol class="normative">
+              <li>Placeholder normative item. Implementations <span class="rfc">must</span> obtain permission for the calling origin before sending any content to a provider.</li>
+              <li>Placeholder normative item. API keys never leave the extension.</li>
+              <li>Placeholder normative item. <code>request</code> yields exactly one <code>accepted</code> chunk after the origin is permitted.</li>
+            </ol>
+          </section>
+
+          <section id="errors" tabindex="-1">
+            <h2><span class="secnum">4</span>Errors<a class="anchor" href="#errors" aria-label="Link to Errors">#</a></h2>
+            <p>Placeholder: Markdown tables render with the shared responsive table style.</p>
+            <div class="table-wrap" role="region" aria-label="Error codes" tabindex="0">
+              <table>
+                <thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><code>permission_denied</code></th><td data-label="Meaning">Placeholder meaning</td></tr>
+                  <tr><th scope="row"><code>invalid_request</code></th><td data-label="Meaning">Placeholder meaning</td></tr>
+                  <tr><th scope="row"><code>unavailable</code></th><td data-label="Meaning">Placeholder meaning</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="feature-discovery" tabindex="-1">
+            <h2><span class="secnum">5</span>Feature discovery<a class="anchor" href="#feature-discovery" aria-label="Link to Feature discovery">#</a></h2>
+            <p>Placeholder paragraph from SPEC.md. Full specification rendering will be wired in #102.</p>
+          </section>
+
+          <section id="security" tabindex="-1">
+            <h2><span class="secnum">12</span>Security<a class="anchor" href="#security" aria-label="Link to Security">#</a></h2>
+            <p>Placeholder paragraph from SPEC.md. Full specification rendering will be wired in #102.</p>
+          </section>
+        </article>
+      </main>
+
+      <aside class="docs-toc" aria-labelledby="toc-title">
+        <h2 id="toc-title">On this page</h2>
+        <nav class="toc-nav" aria-labelledby="toc-title">
+          <ul>
+            <li><a href="#example">Example</a></li>
+            <li><a href="#types">Types</a></li>
+            <li><a href="#behavior">Behavior</a></li>
+            <li><a href="#errors">Errors</a></li>
+            <li><a href="#feature-discovery">Feature discovery</a></li>
+            <li><a href="#security">Security</a></li>
+          </ul>
+          <ul class="toc-extra">
+            <li><a href="https://github.com/SamSamskies/inference-provider-api/commits/main/SPEC.md">History on GitHub</a></li>
+            <li><a href="https://raw.githubusercontent.com/SamSamskies/inference-provider-api/main/SPEC.md">Raw SPEC.md</a></li>
+          </ul>
+        </nav>
+      </aside>
+    </div>

@@ -1,0 +1,135 @@
+<!--@meta {"title":"Tools & resources","description":"Helper packages, coding-agent skill, and live examples for Inference Provider API.","group":"Resources","icon":"layers"} -->
+    <main id="main">
+      <section class="page-hero">
+        <div class="wrap">
+          <p class="eyebrow">Developer tools &amp; resources</p>
+          <h1>Everything you need to ship with IPA.</h1>
+          <p class="lede">Placeholder: helper packages, a coding-agent skill, and live examples — all optional, all open source.</p>
+        </div>
+      </section>
+
+      <section class="section" id="packages" aria-labelledby="pkgs-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="pkgs-title">Packages</h2>
+            <p>Placeholder: application-side helpers. The injected API stays on <code>request</code> and <code>getFeatures</code>.</p>
+          </div>
+
+          <article class="pkg" id="ipa-tools">
+            <div>
+              <h3>ipa-tools</h3>
+              <div class="pkg-meta"><span class="chip">v3.4.0</span><span class="chip">TypeScript</span><span class="chip">MIT</span></div>
+              <p>Placeholder: types and helpers for web apps — final results, page-executed tool loops, agents, and IPA-first clients with fallbacks.</p>
+              <ul class="api-list" aria-label="Exports">
+                <li><code>complete()</code></li><li><code>runTools()</code></li><li><code>createAgent()</code></li><li><code>createInference()</code></li>
+              </ul>
+              <div class="cmd" style="margin-block-end:1.25rem">
+                <span class="prompt" aria-hidden="true">$</span><code id="cmd-tools">npm install ipa-tools</code>
+                <span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="cmd-tools" aria-label="Copy install command for ipa-tools"><svg class="icon idle" aria-hidden="true"><use href="#i-copy" /></svg><svg class="icon done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="tip" role="status"></span></span>
+              </div>
+              <div class="links">
+                <a href="https://github.com/SamSamskies/inference-provider-api/blob/main/packages/ipa-tools/README.md">README</a>
+                <a href="https://www.npmjs.com/package/ipa-tools">npm</a>
+                <a href="https://github.com/SamSamskies/inference-provider-api/tree/main/packages/ipa-tools">Source</a>
+              </div>
+            </div>
+            <div class="code">
+              <div class="code-head"><span>complete.js</span>
+                <span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="tools-complete" aria-label="Copy complete() example"><svg class="icon idle" aria-hidden="true"><use href="#i-copy" /></svg><svg class="icon done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="tip" role="status"></span></span>
+              </div>
+<pre><code id="tools-complete" data-lang="js">import { complete } from "ipa-tools";
+
+const { message } = await complete({
+  method: "chat",
+  messages: [{ role: "user", content: "…" }],
+});</code></pre>
+            </div>
+          </article>
+
+          <article class="pkg" id="ipa-prompt-api-fallback">
+            <div>
+              <h3>ipa-prompt-api-fallback</h3>
+              <div class="pkg-meta"><span class="chip">v0.3.1</span><span class="chip">Chat only</span><span class="chip">MIT</span></div>
+              <p>Placeholder: optional Chrome Prompt API (<code>LanguageModel</code>) backend for <code>createInference({ fallbacks })</code>. Not IPA — no injector prompt or user-chosen provider.</p>
+              <div class="cmd" style="margin-block-end:1.25rem">
+                <span class="prompt" aria-hidden="true">$</span><code id="cmd-fb">npm install ipa-tools ipa-prompt-api-fallback</code>
+                <span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="cmd-fb" aria-label="Copy install command for ipa-prompt-api-fallback"><svg class="icon idle" aria-hidden="true"><use href="#i-copy" /></svg><svg class="icon done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="tip" role="status"></span></span>
+              </div>
+              <div class="links">
+                <a href="https://github.com/SamSamskies/inference-provider-api/blob/main/packages/ipa-prompt-api-fallback/README.md">README</a>
+                <a href="https://www.npmjs.com/package/ipa-prompt-api-fallback">npm</a>
+                <a href="https://github.com/SamSamskies/inference-provider-api/tree/main/packages/ipa-prompt-api-fallback">Source</a>
+              </div>
+            </div>
+            <div class="code">
+              <div class="code-head"><span>fallback.js</span>
+                <span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="tools-fallback" aria-label="Copy fallback example"><svg class="icon idle" aria-hidden="true"><use href="#i-copy" /></svg><svg class="icon done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="tip" role="status"></span></span>
+              </div>
+<pre><code id="tools-fallback" data-lang="js">const inference = createInference({
+  fallbacks: [createPromptApiBackend()],
+});
+const status = await inference.probe();
+// { ipa: "unavailable", promptApi: "downloadable" }</code></pre>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="section alt" id="skill" aria-labelledby="skill-title">
+        <div class="wrap">
+          <div class="pe-grid">
+            <div>
+              <p class="eyebrow">Coding-agent skill</p>
+              <h2 id="skill-title" style="font-size:clamp(1.75rem,3.2vw,2.5rem)">Let your agent wire it up.</h2>
+              <p style="color:var(--muted)">Placeholder: install <code>build-with-ipa</code> in your app project, then ask your agent to add an IPA-powered feature. The skill points it at the spec, helpers, and examples.</p>
+              <div class="cmd">
+                <span class="prompt" aria-hidden="true">$</span><code id="cmd-skill">npx skills add SamSamskies/inference-provider-api --skill build-with-ipa</code>
+                <span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="cmd-skill" aria-label="Copy skill install command"><svg class="icon idle" aria-hidden="true"><use href="#i-copy" /></svg><svg class="icon done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="tip" role="status"></span></span>
+              </div>
+            </div>
+            <div class="code">
+              <div class="code-head"><span>agent session</span></div>
+<pre><code>› Add an "Ask AI" button to the post page using IPA,
+  with a Prompt API fallback.
+
+✓ Read skill build-with-ipa
+✓ Installed ipa-tools, ipa-prompt-api-fallback
+✓ Added feature detection + pending state
+✓ Handled permission_denied and unavailable</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="examples" aria-labelledby="ex-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="ex-title">Live examples</h2>
+            <p>Placeholder: the existing examples gallery. Each demo handles the no-provider state.</p>
+          </div>
+          <div class="grid" style="--min: 16rem">
+            <a class="card example-card" href="https://samsamskies.github.io/inference-provider-api/research/"><div class="media-ph">og/research.png</div><div class="body"><h3>Topic Explorer</h3><p>Research agent with createAgent</p><div class="card-foot"><span class="tag">toolCalling</span></div></div></a>
+            <a class="card example-card" href="https://samsamskies.github.io/inference-provider-api/chat/"><div class="media-ph">og/chat.png</div><div class="body"><h3>Chat</h3><p>Streaming, reasoning, search, images</p><div class="card-foot"><span class="tag">webSearch</span><span class="tag">imageInput</span></div></div></a>
+            <a class="card example-card" href="https://samsamskies.github.io/inference-provider-api/charts/"><div class="media-ph">og/charts.png</div><div class="body"><h3>Charts</h3><p>Generative UI via tool calls</p><div class="card-foot"><span class="tag">toolCalling</span></div></div></a>
+            <a class="card example-card" href="https://samsamskies.github.io/inference-provider-api/speech/"><div class="media-ph">og/speech.png</div><div class="body"><h3>Speech</h3><p>Transcribe and synthesize</p><div class="card-foot"><span class="tag">transcribe</span><span class="tag">synthesize</span></div></div></a>
+            <a class="card example-card" href="https://samsamskies.github.io/inference-provider-api/decisions/"><div class="media-ph">og/decisions.png</div><div class="body"><h3>Decisions</h3><p>Typed triage judgments</p><div class="card-foot"><span class="tag">decide</span></div></div></a>
+            <a class="card example-card" href="https://samsamskies.github.io/inference-provider-api/prompt-api-fallback/"><div class="media-ph">og/prompt-api-fallback.png</div><div class="body"><h3>Prompt API fallback</h3><p>createInference without an injector</p><div class="card-foot"><span class="tag">fallback</span></div></div></a>
+          </div>
+          <p style="margin-block-start:1.5rem"><a class="btn" href="https://samsamskies.github.io/inference-provider-api/">All 11 examples →</a></p>
+        </div>
+      </section>
+
+      <section class="section alt" id="agents" aria-labelledby="agents-title">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 id="agents-title">For agents &amp; tooling</h2>
+            <p>Placeholder: machine-readable outputs generated at build time from the same sources (coming in #102).</p>
+          </div>
+          <div class="grid" style="--min: 14rem">
+            <div class="card"><span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-file" /></svg></span><h3><code>llms.txt</code></h3><p>Index of docs for LLMs.</p></div>
+            <div class="card"><span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-file" /></svg></span><h3><code>llms-full.txt</code></h3><p>Docs + SPEC.md + skill, concatenated.</p></div>
+            <div class="card"><span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-code" /></svg></span><h3>Markdown per page</h3><p>Append <code>.md</code> to any docs URL.</p></div>
+          </div>
+        </div>
+      </section>
+    </main>
