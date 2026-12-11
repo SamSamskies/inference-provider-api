@@ -78,6 +78,8 @@ assert.ok(
   "Spec search entry should have clean unnumbered title",
 );
 
+const PLACEHOLDER_RE = /placeholder:|placeholder answer:|lorem ipsum|media-ph|confirm at build|final copy in implementation|submission criteria/i;
+
 const pageIds = new Map();
 const pageHtml = new Map();
 for (const [route, rel] of ROUTE_TO_FILE) {
@@ -90,10 +92,11 @@ for (const [route, rel] of ROUTE_TO_FILE) {
   }
   pageIds.set(route, ids);
 
-  // Verify zero mockup leftovers or dead placeholder hrefs.
+  // Verify zero mockup leftovers, placeholder copy, or dead placeholder hrefs.
   assert.equal(html.includes("mockbar"), false, `${rel} contains mockbar`);
   assert.equal(html.includes("data-annotate"), false, `${rel} contains data-annotate`);
   assert.equal(html.includes("data-note="), false, `${rel} contains data-note`);
+  assert.equal(PLACEHOLDER_RE.test(html), false, `${rel} contains leftover placeholder text or class`);
   assert.equal(/href="#"/.test(html), false, `${rel} contains dead href="#"`);
   assert.equal(/data-lang="[^"]+"/.test(html), false, `${rel} still contains unprocessed data-lang`);
 }
@@ -141,6 +144,22 @@ for (const [route, html] of pageHtml) {
 // Verify Shiki produced colored spans inside at least one code block on landing, API, and spec pages.
 assert.match(pageHtml.get("/"), /<pre><code id="hero-code"><span style="color:#/i, "Landing hero code should be Shiki-highlighted");
 assert.match(pageHtml.get("/api/"), /<pre><code id="api-types"><span style="color:#/i, "API types code should be Shiki-highlighted");
+for (const tabCodeId of [
+  "ex-chat",
+  "ex-tools",
+  "ex-search",
+  "ex-images",
+  "ex-decide",
+  "ex-transcribe",
+  "ex-synthesize",
+  "ex-options",
+]) {
+  assert.match(
+    pageHtml.get("/api/"),
+    new RegExp(`<pre><code id="${tabCodeId}"><span style="color:#`, "i"),
+    `API capability example #${tabCodeId} should be Shiki-highlighted`,
+  );
+}
 assert.match(pageHtml.get("/spec/"), /<pre><code id="spec-code-1"><span style="color:#/i, "Spec code blocks should be Shiki-highlighted");
 
 // Verify canonical SPEC.md single-source-of-truth invariants.
@@ -195,10 +214,11 @@ assert.ok(llmsFullTxt.includes("Typed decisions (System One)"), "llms-full.txt s
 assert.ok(llmsFullTxt.includes("# Build with IPA"), "llms-full.txt should include build-with-ipa SKILL.md");
 assert.ok(llmsFullTxt.includes("## Surface"), "llms-full.txt should include site docs markdown");
 
-// Verify generated .md doc pages are clean Markdown without leaked layout tags.
+// Verify generated .md doc pages are clean Markdown without leaked layout tags or placeholders.
 for (const mdName of ["index.md", "getting-started.md", "api.md", "tools.md", "ecosystem.md", "faq.md"]) {
   const mdText = readFileSync(join(DIST_DIR, mdName), "utf8");
   assert.match(mdText, /^#\s+/, `${mdName} should start with an H1 heading`);
+  assert.equal(PLACEHOLDER_RE.test(mdText), false, `${mdName} contains leftover placeholder text`);
   const outsideCode = mdText.replace(/```[\s\S]*?```/g, "");
   assert.equal(
     /<(div|section|svg|button|nav|article|aside)\b/i.test(outsideCode),

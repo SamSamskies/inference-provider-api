@@ -4,7 +4,7 @@
         <div class="wrap">
           <p class="eyebrow">Developer tools &amp; resources</p>
           <h1>Everything you need to ship with IPA.</h1>
-          <p class="lede">Placeholder: helper packages, a coding-agent skill, and live examples — all optional, all open source.</p>
+          <p class="lede">Optional TypeScript helpers, a Prompt API fallback adapter, a coding-agent skill, and 11 live interactive demos—all MIT licensed and open source.</p>
         </div>
       </section>
 
@@ -12,16 +12,16 @@
         <div class="wrap">
           <div class="section-head">
             <h2 id="pkgs-title">Packages</h2>
-            <p>Placeholder: application-side helpers. The injected API stays on <code>request</code> and <code>getFeatures</code>.</p>
+            <p>Application-side helpers with zero runtime dependencies. These libraries are not part of the browser surface—the injected API stays on <code>window.inference.request</code> and optional <code>getFeatures</code>.</p>
           </div>
 
           <article class="pkg" id="ipa-tools">
             <div>
               <h3>ipa-tools</h3>
-              <div class="pkg-meta"><span class="chip">v3.4.0</span><span class="chip">TypeScript</span><span class="chip">MIT</span></div>
-              <p>Placeholder: types and helpers for web apps — final results, page-executed tool loops, agents, and IPA-first clients with fallbacks.</p>
-              <ul class="api-list" aria-label="Exports">
-                <li><code>complete()</code></li><li><code>runTools()</code></li><li><code>createAgent()</code></li><li><code>createInference()</code></li>
+              <div class="pkg-meta"><span class="chip">v3.4.0</span><span class="chip">TypeScript</span><span class="chip">Zero deps</span><span class="chip">MIT</span></div>
+              <p>TypeScript definitions (augmenting <code>Window</code>) and browser ESM helpers for draining chat streams, running page-executed function-tool loops with app-side approval hooks, building lightweight agents, and creating IPA-first clients.</p>
+              <ul class="api-list" aria-label="Key exports">
+                <li><code>complete()</code></li><li><code>runTools()</code></li><li><code>createAgent()</code></li><li><code>createInference()</code></li><li><code>waitForInference()</code></li><li><code>isInferenceError()</code></li>
               </ul>
               <div class="cmd" style="margin-block-end:1.25rem">
                 <span class="prompt" aria-hidden="true">$</span><code id="cmd-tools">npm install ipa-tools</code>
@@ -34,15 +34,20 @@
               </div>
             </div>
             <div class="code">
-              <div class="code-head"><span>complete.js</span>
+              <div class="code-head"><span>complete.ts</span>
                 <span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="tools-complete" aria-label="Copy complete() example"><svg class="icon idle" aria-hidden="true"><use href="#i-copy" /></svg><svg class="icon done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="tip" role="status"></span></span>
               </div>
-<pre><code id="tools-complete" data-lang="js">import { complete } from "ipa-tools";
+<pre><code id="tools-complete" data-lang="ts">import { complete, isInferenceError } from "ipa-tools";
 
-const { message } = await complete({
-  method: "chat",
-  messages: [{ role: "user", content: "…" }],
-});</code></pre>
+try {
+  const { model, message, usage } = await complete({
+    method: "chat",
+    messages: [{ role: "user", content: "Summarize this page in one sentence." }],
+  });
+  console.log(model, message.content, usage);
+} catch (error) {
+  if (isInferenceError(error)) console.error(error.code, error.message);
+}</code></pre>
             </div>
           </article>
 
@@ -50,7 +55,7 @@ const { message } = await complete({
             <div>
               <h3>ipa-prompt-api-fallback</h3>
               <div class="pkg-meta"><span class="chip">v0.3.1</span><span class="chip">Chat only</span><span class="chip">MIT</span></div>
-              <p>Placeholder: optional Chrome Prompt API (<code>LanguageModel</code>) backend for <code>createInference({ fallbacks })</code>. Not IPA — no injector prompt or user-chosen provider.</p>
+              <p>Optional Chrome Prompt API (<code>LanguageModel</code>) compatibility backend for <code>createInference({ fallbacks })</code>. Not an IPA implementation—there is no origin permission prompt or user-chosen provider, and it never touches <code>window.inference</code>. Automatically skipped for decisions and speech; disclose model download size when <code>probe()</code> reports <code>"downloadable"</code>.</p>
               <div class="cmd" style="margin-block-end:1.25rem">
                 <span class="prompt" aria-hidden="true">$</span><code id="cmd-fb">npm install ipa-tools ipa-prompt-api-fallback</code>
                 <span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="cmd-fb" aria-label="Copy install command for ipa-prompt-api-fallback"><svg class="icon idle" aria-hidden="true"><use href="#i-copy" /></svg><svg class="icon done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="tip" role="status"></span></span>
@@ -62,12 +67,19 @@ const { message } = await complete({
               </div>
             </div>
             <div class="code">
-              <div class="code-head"><span>fallback.js</span>
+              <div class="code-head"><span>fallback.ts</span>
                 <span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="tools-fallback" aria-label="Copy fallback example"><svg class="icon idle" aria-hidden="true"><use href="#i-copy" /></svg><svg class="icon done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="tip" role="status"></span></span>
               </div>
-<pre><code id="tools-fallback" data-lang="js">const inference = createInference({
+<pre><code id="tools-fallback" data-lang="ts">import { createInference } from "ipa-tools";
+import { createPromptApiBackend } from "ipa-prompt-api-fallback";
+
+const inference = createInference({
   fallbacks: [createPromptApiBackend()],
+  onDownloadProgress(loaded) {
+    status.textContent = `Downloading model… ${Math.round(loaded * 100)}%`;
+  },
 });
+
 const status = await inference.probe();
 // { ipa: "unavailable", promptApi: "downloadable" }</code></pre>
             </div>
@@ -81,7 +93,7 @@ const status = await inference.probe();
             <div>
               <p class="eyebrow">Coding-agent skill</p>
               <h2 id="skill-title" style="font-size:clamp(1.75rem,3.2vw,2.5rem)">Let your agent wire it up.</h2>
-              <p style="color:var(--muted)">Placeholder: install <code>build-with-ipa</code> in your app project, then ask your agent to add an IPA-powered feature. The skill points it at the spec, helpers, and examples.</p>
+              <p style="color:var(--muted)">Install the <code>build-with-ipa</code> skill in your project, then ask your coding agent to add an IPA-powered feature. It instructs the agent to follow <code>SPEC.md</code>—including synchronous feature detection, pending permission UI, capability gating, bounded speech handling, and error-code checks.</p>
               <div class="cmd">
                 <span class="prompt" aria-hidden="true">$</span><code id="cmd-skill">npx skills add SamSamskies/inference-provider-api --skill build-with-ipa</code>
                 <span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="cmd-skill" aria-label="Copy skill install command"><svg class="icon idle" aria-hidden="true"><use href="#i-copy" /></svg><svg class="icon done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="tip" role="status"></span></span>
@@ -105,15 +117,15 @@ const status = await inference.probe();
         <div class="wrap">
           <div class="section-head">
             <h2 id="ex-title">Live examples</h2>
-            <p>Placeholder: the existing examples gallery. Each demo handles the no-provider state.</p>
+            <p>Interactive single-page demos hosted in the repository's <code>examples/</code> gallery. Every demo handles missing-injector and unsupported-capability states gracefully; additional demos cover Social post, Avatar, Nostr feed, Translate, and Image decisions.</p>
           </div>
           <div class="grid" style="--min: 16rem">
-            <a class="card example-card" href="https://samsamskies.github.io/inference-provider-api/research/"><div class="media-ph">og/research.png</div><div class="body"><h3>Topic Explorer</h3><p>Research agent with createAgent</p><div class="card-foot"><span class="tag">toolCalling</span></div></div></a>
-            <a class="card example-card" href="https://samsamskies.github.io/inference-provider-api/chat/"><div class="media-ph">og/chat.png</div><div class="body"><h3>Chat</h3><p>Streaming, reasoning, search, images</p><div class="card-foot"><span class="tag">webSearch</span><span class="tag">imageInput</span></div></div></a>
-            <a class="card example-card" href="https://samsamskies.github.io/inference-provider-api/charts/"><div class="media-ph">og/charts.png</div><div class="body"><h3>Charts</h3><p>Generative UI via tool calls</p><div class="card-foot"><span class="tag">toolCalling</span></div></div></a>
-            <a class="card example-card" href="https://samsamskies.github.io/inference-provider-api/speech/"><div class="media-ph">og/speech.png</div><div class="body"><h3>Speech</h3><p>Transcribe and synthesize</p><div class="card-foot"><span class="tag">transcribe</span><span class="tag">synthesize</span></div></div></a>
-            <a class="card example-card" href="https://samsamskies.github.io/inference-provider-api/decisions/"><div class="media-ph">og/decisions.png</div><div class="body"><h3>Decisions</h3><p>Typed triage judgments</p><div class="card-foot"><span class="tag">decide</span></div></div></a>
-            <a class="card example-card" href="https://samsamskies.github.io/inference-provider-api/prompt-api-fallback/"><div class="media-ph">og/prompt-api-fallback.png</div><div class="body"><h3>Prompt API fallback</h3><p>createInference without an injector</p><div class="card-foot"><span class="tag">fallback</span></div></div></a>
+            <a class="card example-card" href="https://samsamskies.github.io/inference-provider-api/research/"><img class="example-thumb" src="/assets/og/research.png" alt="Topic Explorer research agent demo preview" width="1200" height="630" loading="lazy" /><div class="body"><h3>Topic Explorer</h3><p>Browser-native Wikipedia research agent built with <code>createAgent()</code>.</p><div class="card-foot"><span class="tag">toolCalling</span></div></div></a>
+            <a class="card example-card" href="https://samsamskies.github.io/inference-provider-api/chat/"><img class="example-thumb" src="/assets/og/chat.png" alt="Multi-turn streaming chat demo preview" width="1200" height="630" loading="lazy" /><div class="body"><h3>Chat</h3><p>Streaming replies, reasoning, hosted web search, and image attachments.</p><div class="card-foot"><span class="tag">webSearch</span><span class="tag">imageInput</span></div></div></a>
+            <a class="card example-card" href="https://samsamskies.github.io/inference-provider-api/charts/"><img class="example-thumb" src="/assets/og/charts.png" alt="Natural-language charts demo preview" width="1200" height="630" loading="lazy" /><div class="body"><h3>Charts</h3><p>Generative bar, line, and pie charts via page-executed tool calls.</p><div class="card-foot"><span class="tag">toolCalling</span></div></div></a>
+            <a class="card example-card" href="https://samsamskies.github.io/inference-provider-api/speech/"><img class="example-thumb" src="/assets/og/speech.png" alt="Bounded speech transcription and synthesis demo preview" width="1200" height="630" loading="lazy" /><div class="body"><h3>Speech</h3><p>Transcribe uploaded media and synthesize MP3 or WAV audio.</p><div class="card-foot"><span class="tag">transcribe</span><span class="tag">synthesize</span></div></div></a>
+            <a class="card example-card" href="https://samsamskies.github.io/inference-provider-api/decisions/"><img class="example-thumb" src="/assets/og/decisions.png" alt="Typed decisions triage demo preview" width="1200" height="630" loading="lazy" /><div class="body"><h3>Decisions</h3><p>Typed <code>choice</code>, <code>score</code>, and <code>noul</code> inbox triage judgments.</p><div class="card-foot"><span class="tag">decide</span></div></div></a>
+            <a class="card example-card" href="https://samsamskies.github.io/inference-provider-api/prompt-api-fallback/"><img class="example-thumb" src="/assets/og/prompt-api-fallback.png" alt="Prompt API fallback demo preview" width="1200" height="630" loading="lazy" /><div class="body"><h3>Prompt API fallback</h3><p><code>createInference()</code> falling back on-device when no injector exists.</p><div class="card-foot"><span class="tag">fallback</span></div></div></a>
           </div>
           <p style="margin-block-start:1.5rem"><a class="btn" href="https://samsamskies.github.io/inference-provider-api/">All 11 examples →</a></p>
         </div>
