@@ -8,10 +8,10 @@
             <ol><li><a href="/getting-started/">Docs</a></li><li><a href="/api/">Reference</a></li><li aria-current="page">API surface</li></ol>
           </nav>
           <h1>API reference</h1>
-          <p class="lede">Placeholder: the complete page-facing surface of <code>window.inference</code>. Two methods; everything else is a request shape or a capability flag.</p>
+          <p class="lede">The complete page-facing surface of <code>window.inference</code>. Two methods; everything else is a method-specific request shape, stream chunk union, or synchronous capability flag.</p>
           <div class="page-meta">
             <span class="tag">Reference</span>
-            <span>Generated from SPEC.md types at build time</span>
+            <span>Aligned with canonical SPEC.md</span>
             <a href="/api.md">Raw Markdown</a>
             <span class="copy">
               <button type="button" class="meta-action" data-copy-markdown="/api.md">
@@ -26,19 +26,20 @@
 
           <section id="surface" tabindex="-1">
             <h2>Surface</h2>
+            <p>Available on top-level pages in a secure context with a tuple origin (<code>https:</code> or loopback <code>http:</code> such as <code>localhost</code>, <code>127.0.0.1</code>, or <code>[::1]</code>). Opaque origins such as <code>file:</code> documents are unsupported.</p>
             <div class="sig">
               <div class="sig-row">
                 <span class="sig-name">request(request)</span>
                 <div>
                   <code>request&lt;R extends InferenceRequest&gt;(request: R): AsyncIterable&lt;InferenceChunkFor&lt;R&gt;&gt;</code>
-                  <p>Required. Placeholder: starts when iteration begins; yields <code>accepted</code>, method-specific chunks, then exactly one <code>done</code>.</p>
+                  <p>Required. Begins lazily when iteration starts, enforces origin permission before sending content to a provider, yields one <code>accepted</code> chunk, yields method-specific chunks, and ends with one <code>done</code> chunk—or throws an <code>InferenceError</code> with no <code>done</code>.</p>
                 </div>
               </div>
               <div class="sig-row">
                 <span class="sig-name">getFeatures?()</span>
                 <div>
                   <code>getFeatures?(): InferenceFeatures</code>
-                  <p>Optional. Placeholder: synchronous snapshot; never prompts, needs no permission, does no network I/O.</p>
+                  <p>Optional. Returns a synchronous snapshot of supported API surface. Never prompts, requires no permission, performs no network I/O, and exposes no provider name, model ID, voice ID, or grant state. Omitting <code>getFeatures</code> advertises chat-only support.</p>
                 </div>
               </div>
             </div>
@@ -46,42 +47,108 @@
 
           <section id="types" tabindex="-1">
             <h2>Types</h2>
-            <p>Placeholder: key types summarized here; full definitions are rendered from SPEC.md.</p>
+            <p>Text chat (<code>method: "chat"</code>) is required. Concrete request types narrow the yielded chunk union automatically via <code>InferenceChunkFor&lt;R&gt;</code>; <code>DoneChunk</code> remains a chat-only alias for <code>ChatDoneChunk</code>. See <a href="/spec/#types"><code>SPEC.md</code> § Types</a> for the full normative definitions.</p>
             <div class="code">
               <div class="code-head"><span>types.d.ts</span><span class="tag" style="background:transparent;color:inherit;border-color:#333a45">excerpt</span>
                 <span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="api-types" aria-label="Copy type excerpt"><svg class="icon idle" aria-hidden="true"><use href="#i-copy" /></svg><svg class="icon done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="tip" role="status"></span></span>
               </div>
-<pre><code id="api-types" data-lang="ts">type InferenceRequest =
+<pre><code id="api-types" data-lang="ts">type Inference = {
+  request&lt;R extends InferenceRequest&gt;(request: R): AsyncIterable&lt;InferenceChunkFor&lt;R&gt;&gt;;
+  getFeatures?(): InferenceFeatures;
+};
+
+type InferenceRequest =
   | ChatRequest        // method: "chat"
   | DecideRequest      // method: "decide"
   | TranscribeRequest  // method: "transcribe"
   | SynthesizeRequest; // method: "synthesize"
 
+type InferenceMethod = InferenceRequest["method"];
+
 type ChatChunk =
   | { type: "accepted" }
   | { type: "reasoning_delta"; content: string }
   | { type: "delta"; content: string }
-  | { type: "done"; model: string; message: AssistantMessage; usage?: Usage };</code></pre>
+  | { type: "done"; model: string; message: Message; usage?: Usage };
+
+type DecisionChunk =
+  | { type: "accepted" }
+  | { type: "done"; model: string; answers: Record&lt;string, DecisionAnswer&gt;; usage?: Usage };
+
+type TranscriptionChunk =
+  | { type: "accepted" }
+  | { type: "delta"; content: string }
+  | {
+      type: "done";
+      model: string;
+      transcript: { text: string; language?: string };
+      usage?: { inputSeconds?: number };
+    };
+
+type SynthesisMediaType = "audio/mpeg" | "audio/wav";
+
+type SynthesisChunk =
+  | { type: "accepted" }
+  | { type: "audio_delta"; mediaType: SynthesisMediaType; data: Uint8Array }
+  | {
+      type: "done";
+      model: string;
+      audio: { mediaType: SynthesisMediaType; byteLength: number };
+      usage?: { inputCharacters?: number; outputSeconds?: number };
+    };
+
+type ReasoningEffort = "auto" | "none" | "low" | "medium" | "high" | "xhigh";
+
+type InferenceOptions = {
+  reasoningEffort?: ReasoningEffort;
+  temperature?: number; // finite number in [0, 2]
+};
+
+type InferenceFeatures = {
+  methods?: {
+    decide?: boolean;
+    transcribe?: { acceptedMedia: TranscriptionInputConstraint[] };
+    synthesize?: boolean | { outputMediaTypes: SynthesisMediaType[] };
+  };
+  decisionMedia?: { imageMediaTypes: ImageMediaType[] };
+  toolCalling?: boolean;
+  webSearch?: boolean;
+  imageInput?: boolean;
+  imageOutput?: boolean;
+  options?: {
+    reasoningEffort?: boolean;
+    temperature?: boolean;
+  };
+};
+
+type InferenceErrorCode =
+  | "permission_denied"
+  | "invalid_request"
+  | "unavailable"
+  | "provider_error"
+  | "aborted";
+
+type InferenceError = Error &amp; { code: InferenceErrorCode };</code></pre>
             </div>
           </section>
 
           <section id="capabilities" tabindex="-1">
             <h2>Optional capabilities</h2>
-            <p>Placeholder: each is independent. Absent or <code>false</code> means unsupported. Unadvertised capabilities are rejected with <code>invalid_request</code>; unsupported <code>options</code> keys are ignored.</p>
+            <p>Each capability flag is independent. Absent or <code>false</code> means unsupported. Sending unadvertised methods, tools, hosted search, image parts, <code>output.images</code>, or decision attachments is rejected with <code>invalid_request</code>; unsupported keys under <code>options</code> are ignored silently so future preferences stay forward-compatible. Advertising a flag reflects API surface, not a guarantee that the user's chosen route can fulfill every request—if the selected route cannot honor a well-formed advertised capability, the injector fails with <code>unavailable</code> rather than silently degrading.</p>
             <div class="table-wrap" role="region" aria-labelledby="cap-cap" tabindex="0">
               <table>
                 <caption id="cap-cap">Capabilities and their feature gates</caption>
                 <thead><tr><th scope="col">Capability</th><th scope="col">Feature gate</th><th scope="col">Request &amp; result</th></tr></thead>
                 <tbody>
-                  <tr id="cap-tools"><th scope="row">Function tools</th><td data-label="Feature gate"><code>toolCalling</code></td><td data-label="Request &amp; result">Function tools in <code>tools</code>; page executes <code>done.message.toolCalls</code></td></tr>
-                  <tr id="cap-search"><th scope="row">Hosted web search</th><td data-label="Feature gate"><code>webSearch</code></td><td data-label="Request &amp; result"><code>{ type: "web_search" }</code>; injector or provider searches</td></tr>
-                  <tr id="cap-images"><th scope="row">Image input</th><td data-label="Feature gate"><code>imageInput</code></td><td data-label="Request &amp; result">Image parts in messages</td></tr>
-                  <tr><th scope="row">Image output</th><td data-label="Feature gate"><code>imageOutput</code></td><td data-label="Request &amp; result"><code>output: { images: true }</code>; images on <code>done</code></td></tr>
-                  <tr id="cap-decide"><th scope="row">Typed decisions</th><td data-label="Feature gate"><code>methods.decide</code></td><td data-label="Request &amp; result">Named yes/no, choice, score questions over JSON state</td></tr>
-                  <tr><th scope="row">Decision images</th><td data-label="Feature gate"><code>decisionMedia</code></td><td data-label="Request &amp; result">Shared inline image attachments, separate consent</td></tr>
-                  <tr id="cap-speech"><th scope="row">Transcription</th><td data-label="Feature gate"><code>methods.transcribe</code></td><td data-label="Request &amp; result">Completed media in; <code>done.transcript</code> out</td></tr>
-                  <tr><th scope="row">Speech synthesis</th><td data-label="Feature gate"><code>methods.synthesize</code></td><td data-label="Request &amp; result">Text in; <code>audio_delta</code> chunks out</td></tr>
-                  <tr id="cap-options"><th scope="row">Chat options</th><td data-label="Feature gate"><code>options.*</code></td><td data-label="Request &amp; result"><code>reasoningEffort</code>, <code>temperature</code>; best-effort</td></tr>
+                  <tr id="cap-tools"><th scope="row">Function tools</th><td data-label="Feature gate"><code>toolCalling</code></td><td data-label="Request &amp; result">Function declarations in <code>tools</code>, <code>toolChoice</code>, and <code>role: "tool"</code> messages; page executes <code>done.message.toolCalls</code></td></tr>
+                  <tr id="cap-search"><th scope="row">Hosted web search</th><td data-label="Feature gate"><code>webSearch</code></td><td data-label="Request &amp; result"><code>{ type: "web_search" }</code> in <code>tools</code>; injector or provider runs search and folds results into assistant text (independent of <code>toolCalling</code>)</td></tr>
+                  <tr id="cap-images"><th scope="row">Image input</th><td data-label="Feature gate"><code>imageInput</code></td><td data-label="Request &amp; result"><code>ImagePart</code>s (<code>{ mediaType, data }</code> raw base64/<code>Blob</code> or page-resolved <code>{ url }</code>) in user and assistant messages</td></tr>
+                  <tr><th scope="row">Image output</th><td data-label="Feature gate"><code>imageOutput</code></td><td data-label="Request &amp; result"><code>output: { images: true }</code> on chat requests; generated <code>ImagePart</code>s appear on <code>done.message.content</code></td></tr>
+                  <tr id="cap-decide"><th scope="row">Typed decisions</th><td data-label="Feature gate"><code>methods.decide</code></td><td data-label="Request &amp; result"><code>method: "decide"</code> with JSON <code>state</code> and named <code>noul</code>, <code>choice</code>, or <code>score</code> questions; returns <code>done.answers</code> or per-question <code>refusal</code></td></tr>
+                  <tr><th scope="row">Decision images</th><td data-label="Feature gate"><code>methods.decide === true</code> &amp; <code>decisionMedia.imageMediaTypes</code></td><td data-label="Request &amp; result">Shared inline image <code>attachments</code> (raw base64 or <code>Blob</code>, no URLs) evaluated natively alongside <code>state</code></td></tr>
+                  <tr id="cap-speech"><th scope="row">Transcription</th><td data-label="Feature gate"><code>methods.transcribe.acceptedMedia</code></td><td data-label="Request &amp; result"><code>method: "transcribe"</code> with completed <code>media</code> (<code>Blob</code>, raw base64, or page-resolved URL); returns <code>done.transcript</code></td></tr>
+                  <tr><th scope="row">Speech synthesis</th><td data-label="Feature gate"><code>methods.synthesize</code></td><td data-label="Request &amp; result"><code>method: "synthesize"</code> with <code>text</code>; yields <code>audio_delta</code> bytes (<code>true</code> means MP3 only; object lists supported <code>outputMediaTypes</code>) and metadata-only <code>done.audio</code></td></tr>
+                  <tr id="cap-options"><th scope="row">Chat options</th><td data-label="Feature gate"><code>options.reasoningEffort</code> / <code>options.temperature</code></td><td data-label="Request &amp; result">Best-effort generation preferences on chat; unadvertised keys are ignored, out-of-range advertised values throw <code>invalid_request</code></td></tr>
                 </tbody>
               </table>
             </div>
@@ -89,23 +156,23 @@ type ChatChunk =
 
           <section id="permissions" tabindex="-1">
             <h2>Permission model</h2>
-            <p>Placeholder: summarize the injector/page boundary precisely.</p>
+            <p>IPA separates browser/extension custody from page behavior. The injector owns origin-scoped permission and routing; the page handles waiting states, transparent tool disclosure, and confirmation before executing consequential local side effects.</p>
             <div class="grid" style="--min: 15rem">
               <div class="card">
                 <span class="tag accent" style="align-self:flex-start">Injector owns</span>
                 <ul style="margin:0;padding-inline-start:1.1rem;color:var(--muted);font-size:.9375rem">
-                  <li>Origin-scoped approval</li>
-                  <li>Provider, model, voice choice</li>
-                  <li>Per-capability grants</li>
-                  <li>Remembered grants &amp; denials</li>
+                  <li>Top-level secure-context origin approval before sending any request content</li>
+                  <li>Provider, model, and synthesis voice selection (and keeping API keys hidden)</li>
+                  <li>Per-method and per-capability grants (plain chat grants do not authorize tools, hosted search, chat images, decisions, decision media, or speech)</li>
+                  <li>Remembered grants and denials scoped to the approved route (global default changes never rewrite saved origin grants)</li>
                 </ul>
               </div>
               <div class="card">
                 <span class="tag signal" style="align-self:flex-start">Page owns</span>
                 <ul style="margin:0;padding-inline-start:1.1rem;color:var(--muted);font-size:.9375rem">
-                  <li>Pending UI until <code>accepted</code></li>
-                  <li>Disclosing what tools may send</li>
-                  <li>App-side confirmation for consequential tool side effects</li>
+                  <li>Rendering a pending state until <code>accepted</code> (never assuming a prompt appeared when a grant already exists)</li>
+                  <li>Disclosing what page function tools may return before the first request, since follow-up <code>role: "tool"</code> rounds can run without a second preview</li>
+                  <li>App-side argument validation and explicit user confirmation for consequential tool side effects (for example via <code>ipa-tools</code> <code>validateArguments</code> and <code>requiresApproval</code>)</li>
                 </ul>
               </div>
             </div>
@@ -113,17 +180,17 @@ type ChatChunk =
 
           <section id="errors" tabindex="-1">
             <h2>Error codes</h2>
-            <p>Placeholder: iteration throws an <code>InferenceError</code>. Check <code>error.code</code>, not <code>instanceof</code>.</p>
+            <p>Failed requests reject iteration with an <code>InferenceError</code> and yield no <code>done</code> chunk. Because injectors may reconstruct errors across isolated browser worlds as plain <code>{ name, message, code }</code> objects, check <code>error.code</code> (or <code>isInferenceError(error)</code> from <code>ipa-tools</code>) instead of <code>instanceof</code>.</p>
             <div class="table-wrap" role="region" aria-labelledby="err-cap" tabindex="0">
               <table>
                 <caption id="err-cap">InferenceErrorCode</caption>
-                <thead><tr><th scope="col">Code</th><th scope="col">Meaning</th><th scope="col">Typical UI</th></tr></thead>
+                <thead><tr><th scope="col">Code</th><th scope="col">Meaning</th><th scope="col">Typical UI handling</th></tr></thead>
                 <tbody>
-                  <tr><th scope="row"><code>permission_denied</code></th><td data-label="Meaning">User denied, or origin blocked</td><td data-label="Typical UI">Explain; offer retry</td></tr>
-                  <tr><th scope="row"><code>invalid_request</code></th><td data-label="Meaning">Malformed or unadvertised feature</td><td data-label="Typical UI">Developer bug; log</td></tr>
-                  <tr><th scope="row"><code>unavailable</code></th><td data-label="Meaning">No ready provider / route can't honor it</td><td data-label="Typical UI">Suggest checking injector</td></tr>
-                  <tr><th scope="row"><code>provider_error</code></th><td data-label="Meaning">Upstream failure or malformed stream</td><td data-label="Typical UI">Retry later</td></tr>
-                  <tr><th scope="row"><code>aborted</code></th><td data-label="Meaning">Signal, iterator close, or navigation</td><td data-label="Typical UI">Usually silent</td></tr>
+                  <tr><th scope="row"><code>permission_denied</code></th><td data-label="Meaning">User denied permission for the origin, method, or capability, or the origin is blocked.</td><td data-label="Typical UI handling">Explain that access was denied and allow the user to retry.</td></tr>
+                  <tr><th scope="row"><code>invalid_request</code></th><td data-label="Meaning">Malformed input, unadvertised method/capability/format, forbidden fields, failed media/URL validation, or exceeded resource limits.</td><td data-label="Typical UI handling">Surface validation message or log as an integration bug.</td></tr>
+                  <tr><th scope="row"><code>unavailable</code></th><td data-label="Meaning">Well-formed, advertised request that no ready provider or selected/saved route can currently honor.</td><td data-label="Typical UI handling">Prompt the user to configure or switch a provider in their injector.</td></tr>
+                  <tr><th scope="row"><code>provider_error</code></th><td data-label="Meaning">Upstream provider failed, returned malformed/inconsistent data, or ended a stream without a valid <code>done</code> chunk.</td><td data-label="Typical UI handling">Show a transient failure message with a retry button.</td></tr>
+                  <tr><th scope="row"><code>aborted</code></th><td data-label="Meaning">Cancelled via <code>AbortSignal</code>, iterator closure, page navigation, or page unload.</td><td data-label="Typical UI handling">Ignore or reset UI cleanly without showing an error alert.</td></tr>
                 </tbody>
               </table>
             </div>
@@ -131,8 +198,328 @@ type ChatChunk =
 
           <section id="examples" tabindex="-1">
             <h2>Copyable examples</h2>
-            <p>Placeholder: one short, tested snippet per capability (chat, tools, search, images, decide, transcribe, synthesize).</p>
-            <div class="media-ph" style="--ratio: 16/5">Tabbed snippets per capability · final copy in implementation phase</div>
+            <p>Select a capability below to inspect a verified snippet grounded in <a href="/spec/"><code>SPEC.md</code></a>. Every snippet feature-detects before calling <code>window.inference.request()</code>.</p>
+
+            <div class="code-tabs" data-tabs>
+              <div class="tablist" focusgroup="tablist nomemory" aria-label="Capability examples">
+                <button type="button" id="tab-chat" aria-selected="true" focusgroupstart>Chat</button>
+                <button type="button" id="tab-tools" aria-selected="false">Function tools</button>
+                <button type="button" id="tab-search" aria-selected="false">Web search</button>
+                <button type="button" id="tab-images" aria-selected="false">Images</button>
+                <button type="button" id="tab-decide" aria-selected="false">Decisions</button>
+                <button type="button" id="tab-transcribe" aria-selected="false">Transcribe</button>
+                <button type="button" id="tab-synthesize" aria-selected="false">Synthesize</button>
+                <button type="button" id="tab-options" aria-selected="false">Options</button>
+              </div>
+
+              <div role="tabpanel" aria-labelledby="tab-chat" tabindex="0">
+                <div class="tabpanel-inner">
+                  <h3 class="visually-hidden">Chat example</h3>
+                  <p class="tab-note">Streaming text chat with optional reasoning deltas, cancellation via <code>AbortSignal</code>, and non-streaming provider fallback to <code>done.message.content</code>.</p>
+                  <div class="code">
+                    <div class="code-head"><span>chat.ts</span>
+                      <span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="ex-chat" aria-label="Copy chat example"><svg class="icon idle" aria-hidden="true"><use href="#i-copy" /></svg><svg class="icon done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="tip" role="status"></span></span>
+                    </div>
+<pre><code id="ex-chat" data-lang="ts">if (!window.inference?.request) {
+  throw new Error("window.inference is unavailable.");
+}
+
+const controller = new AbortController();
+let text = "";
+
+try {
+  for await (const chunk of window.inference.request({
+    method: "chat",
+    messages: [
+      { role: "system", content: "Reply concisely." },
+      { role: "user", content: "Summarize how IPA handles API keys." },
+    ],
+    signal: controller.signal,
+  })) {
+    if (chunk.type === "accepted") {
+      setStatus("Thinking…");
+    } else if (chunk.type === "reasoning_delta") {
+      appendReasoning(chunk.content);
+    } else if (chunk.type === "delta") {
+      text += chunk.content;
+      renderReply(text);
+    } else if (chunk.type === "done") {
+      const finalText = text || (typeof chunk.message.content === "string" ? chunk.message.content : "");
+      renderReply(finalText);
+    }
+  }
+} catch (error) {
+  const code = (error as { code?: string })?.code;
+  if (code !== "aborted") setStatus(`Error: ${code ?? "unknown"}`);
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <div role="tabpanel" aria-labelledby="tab-tools" hidden="until-found">
+                <div class="tabpanel-inner">
+                  <h3 class="visually-hidden">Function tools example</h3>
+                  <p class="tab-note">Page-executed tool calls require <code>getFeatures().toolCalling</code>. For multi-round loops with argument validation and app-side approval hooks, use <a href="/tools/#ipa-tools"><code>runTools()</code> or <code>createAgent()</code></a>.</p>
+                  <div class="code">
+                    <div class="code-head"><span>tools.ts</span>
+                      <span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="ex-tools" aria-label="Copy function tools example"><svg class="icon idle" aria-hidden="true"><use href="#i-copy" /></svg><svg class="icon done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="tip" role="status"></span></span>
+                    </div>
+<pre><code id="ex-tools" data-lang="ts">const features = window.inference?.getFeatures?.() ?? {};
+if (!features.toolCalling) {
+  throw new Error("Function tool calling is not supported.");
+}
+
+const tools = [
+  {
+    type: "function" as const,
+    function: {
+      name: "get_weather",
+      description: "Get the current weather for a city",
+      parameters: {
+        type: "object",
+        properties: { city: { type: "string" } },
+        required: ["city"],
+      },
+    },
+  },
+];
+
+const messages: Message[] = [{ role: "user", content: "What's the weather in Austin?" }];
+let done;
+for await (const chunk of window.inference.request({ method: "chat", messages, tools })) {
+  if (chunk.type === "done") done = chunk;
+}
+
+if (done?.message.role === "assistant" &amp;&amp; done.message.toolCalls?.length) {
+  messages.push({
+    role: "assistant",
+    content: done.message.content,
+    toolCalls: done.message.toolCalls,
+    ...(done.message.reasoning ? { reasoning: done.message.reasoning } : {}),
+  });
+  for (const call of done.message.toolCalls) {
+    const args = JSON.parse(call.function.arguments);
+    const result = call.function.name === "get_weather" ? { city: args.city, tempC: 22 } : { error: "unknown" };
+    messages.push({ role: "tool", toolCallId: call.id, content: JSON.stringify(result) });
+  }
+  for await (const chunk of window.inference.request({ method: "chat", messages, tools })) {
+    if (chunk.type === "delta") appendReply(chunk.content);
+  }
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <div role="tabpanel" aria-labelledby="tab-search" hidden="until-found">
+                <div class="tabpanel-inner">
+                  <h3 class="visually-hidden">Hosted web search example</h3>
+                  <p class="tab-note">Hosted web search is executed by the injector or provider—never implement a page handler for <code>web_search</code>. Passing <code>toolChoice: "none"</code> suppresses search for a turn.</p>
+                  <div class="code">
+                    <div class="code-head"><span>web-search.ts</span>
+                      <span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="ex-search" aria-label="Copy web search example"><svg class="icon idle" aria-hidden="true"><use href="#i-copy" /></svg><svg class="icon done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="tip" role="status"></span></span>
+                    </div>
+<pre><code id="ex-search" data-lang="ts">const features = window.inference?.getFeatures?.() ?? {};
+if (!features.webSearch) {
+  throw new Error("Hosted web search is not supported.");
+}
+
+for await (const chunk of window.inference.request({
+  method: "chat",
+  messages: [{ role: "user", content: "What is the latest stable Node.js LTS release?" }],
+  tools: [{ type: "web_search" }],
+})) {
+  if (chunk.type === "delta") {
+    appendReply(chunk.content);
+  } else if (chunk.type === "done") {
+    renderFinal(chunk.message.content);
+  }
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <div role="tabpanel" aria-labelledby="tab-images" hidden="until-found">
+                <div class="tabpanel-inner">
+                  <h3 class="visually-hidden">Images example</h3>
+                  <p class="tab-note"><code>imageInput</code> and <code>imageOutput</code> are independent flags. Generated images arrive only on <code>done.message.content</code> as <code>ContentPart[]</code>.</p>
+                  <div class="code">
+                    <div class="code-head"><span>images.ts</span>
+                      <span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="ex-images" aria-label="Copy images example"><svg class="icon idle" aria-hidden="true"><use href="#i-copy" /></svg><svg class="icon done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="tip" role="status"></span></span>
+                    </div>
+<pre><code id="ex-images" data-lang="ts">const features = window.inference?.getFeatures?.() ?? {};
+
+if (features.imageInput) {
+  for await (const chunk of window.inference.request({
+    method: "chat",
+    messages: [
+      {
+        role: "user",
+        content: [
+          { type: "text", text: "Describe this image." },
+          { type: "image", url: "/photo.png" }, // Resolved in the page (CORS applies)
+        ],
+      },
+    ],
+  })) {
+    if (chunk.type === "delta") appendReply(chunk.content);
+  }
+}
+
+if (features.imageOutput) {
+  for await (const chunk of window.inference.request({
+    method: "chat",
+    messages: [{ role: "user", content: "Draw a clean geometric fox icon." }],
+    output: { images: true },
+  })) {
+    if (chunk.type === "done" &amp;&amp; Array.isArray(chunk.message.content)) {
+      for (const part of chunk.message.content) {
+        if (part.type === "image" &amp;&amp; "data" in part &amp;&amp; typeof part.data === "string") {
+          renderBase64Image(part.mediaType, part.data);
+        }
+      }
+    }
+  }
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <div role="tabpanel" aria-labelledby="tab-decide" hidden="until-found">
+                <div class="tabpanel-inner">
+                  <h3 class="visually-hidden">Typed decisions example</h3>
+                  <p class="tab-note">Evaluates a JSON <code>state</code> (and optional native <code>attachments</code> when <code>decisionMedia.imageMediaTypes</code> is advertised) against independent <code>noul</code>, <code>choice</code>, and <code>score</code> questions. Always check <code>answer.type === "refusal"</code>.</p>
+                  <div class="code">
+                    <div class="code-head"><span>decide.ts</span>
+                      <span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="ex-decide" aria-label="Copy decisions example"><svg class="icon idle" aria-hidden="true"><use href="#i-copy" /></svg><svg class="icon done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="tip" role="status"></span></span>
+                    </div>
+<pre><code id="ex-decide" data-lang="ts">const features = window.inference?.getFeatures?.() ?? {};
+if (features.methods?.decide !== true) {
+  throw new Error("Typed decisions are not supported.");
+}
+
+for await (const chunk of window.inference.request({
+  method: "decide",
+  state: { ticket: "Checkout page is blank after clicking Pay." },
+  questions: {
+    is_bug: { type: "noul", instructions: "Is this a software defect?" },
+    team: {
+      type: "choice",
+      instructions: "Which team should handle this ticket?",
+      criteria: { billing: "Payments and refunds", technical: "Bugs and integrations", other: null },
+    },
+    urgency: {
+      type: "score",
+      instructions: "How urgent is the issue?",
+      criteria: ["Routine", "Fix soon", "Blocking revenue right now"],
+    },
+  },
+})) {
+  if (chunk.type === "done") {
+    for (const [id, answer] of Object.entries(chunk.answers)) {
+      if (answer.type === "refusal") console.log(id, "refused");
+      else console.log(id, answer);
+    }
+  }
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <div role="tabpanel" aria-labelledby="tab-transcribe" hidden="until-found">
+                <div class="tabpanel-inner">
+                  <h3 class="visually-hidden">Transcription example</h3>
+                  <p class="tab-note">Accepts a completed <code>Blob</code>, raw base64 + <code>mediaType</code>, or page-resolved URL matching <code>methods.transcribe.acceptedMedia</code>. Final-only providers emit <code>accepted</code> then <code>done</code> with no <code>delta</code>s.</p>
+                  <div class="code">
+                    <div class="code-head"><span>transcribe.ts</span>
+                      <span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="ex-transcribe" aria-label="Copy transcription example"><svg class="icon idle" aria-hidden="true"><use href="#i-copy" /></svg><svg class="icon done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="tip" role="status"></span></span>
+                    </div>
+<pre><code id="ex-transcribe" data-lang="ts">const accepted = window.inference?.getFeatures?.().methods?.transcribe?.acceptedMedia;
+if (!accepted?.length) {
+  throw new Error("Transcription is not supported.");
+}
+
+// Pass a completed Blob (or File) with an advertised mediaType
+for await (const chunk of window.inference.request({
+  method: "transcribe",
+  media: { data: audioBlob, mediaType: audioBlob.type || accepted[0].mediaType },
+  language: "en",
+})) {
+  if (chunk.type === "delta") {
+    appendTranscript(chunk.content);
+  } else if (chunk.type === "done") {
+    renderTranscript(chunk.transcript.text, chunk.transcript.language);
+  }
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <div role="tabpanel" aria-labelledby="tab-synthesize" hidden="until-found">
+                <div class="tabpanel-inner">
+                  <h3 class="visually-hidden">Speech synthesis example</h3>
+                  <p class="tab-note"><code>synthesize: true</code> supports MP3 only; an object advertises its exact <code>outputMediaTypes</code>. Verify <code>done.audio.byteLength</code> matches received bytes and never autoplay audio.</p>
+                  <div class="code">
+                    <div class="code-head"><span>synthesize.ts</span>
+                      <span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="ex-synthesize" aria-label="Copy synthesis example"><svg class="icon idle" aria-hidden="true"><use href="#i-copy" /></svg><svg class="icon done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="tip" role="status"></span></span>
+                    </div>
+<pre><code id="ex-synthesize" data-lang="ts">const synth = window.inference?.getFeatures?.().methods?.synthesize;
+const formats = synth === true ? ["audio/mpeg"] : synth?.outputMediaTypes ?? [];
+const mediaType = formats.includes("audio/wav") ? "audio/wav" : formats[0];
+if (!mediaType) {
+  throw new Error("Speech synthesis is not supported.");
+}
+
+const parts: Uint8Array&lt;ArrayBuffer&gt;[] = [];
+let done;
+for await (const chunk of window.inference.request({
+  method: "synthesize",
+  text: "Hello from the Inference Provider API.",
+  output: { mediaType },
+})) {
+  if (chunk.type === "audio_delta" &amp;&amp; chunk.mediaType === mediaType) {
+    parts.push(new Uint8Array(chunk.data));
+  } else if (chunk.type === "done") {
+    done = chunk;
+  }
+}
+
+const blob = new Blob(parts, { type: done?.audio.mediaType ?? mediaType });
+if (!done || blob.size !== done.audio.byteLength) {
+  throw new Error("Incomplete synthesized audio stream.");
+}
+audioEl.src = URL.createObjectURL(blob); // User presses Play; revoke URL on cleanup</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <div role="tabpanel" aria-labelledby="tab-options" hidden="until-found">
+                <div class="tabpanel-inner">
+                  <h3 class="visually-hidden">Chat options example</h3>
+                  <p class="tab-note">Generation preferences are checked per key under <code>features.options</code>. Unadvertised keys are ignored; advertised out-of-range values reject with <code>invalid_request</code>.</p>
+                  <div class="code">
+                    <div class="code-head"><span>options.ts</span>
+                      <span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="ex-options" aria-label="Copy options example"><svg class="icon idle" aria-hidden="true"><use href="#i-copy" /></svg><svg class="icon done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="tip" role="status"></span></span>
+                    </div>
+<pre><code id="ex-options" data-lang="ts">if (!window.inference?.request) {
+  throw new Error("window.inference is unavailable.");
+}
+
+const opts = window.inference.getFeatures?.().options;
+
+for await (const chunk of window.inference.request({
+  method: "chat",
+  messages: [{ role: "user", content: "Translate 'good morning' to Spanish." }],
+  options: {
+    ...(opts?.reasoningEffort ? { reasoningEffort: "low" } : {}),
+    ...(opts?.temperature ? { temperature: 0.2 } : {}),
+  },
+})) {
+  if (chunk.type === "done") renderReply(chunk.message.content);
+}</code></pre>
+                  </div>
+                </div>
+              </div>
+            </div>
           </section>
 
           <nav class="pager" aria-label="Pagination">

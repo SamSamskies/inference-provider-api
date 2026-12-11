@@ -279,6 +279,10 @@ export async function buildSite() {
 
   cpSync(join(SRC_DIR, "assets", "site.css"), join(DIST_DIR, "assets", "site.css"));
   cpSync(join(SRC_DIR, "assets", "site.js"), join(DIST_DIR, "assets", "site.js"));
+  cpSync(join(REPO_ROOT, "examples", "og"), join(DIST_DIR, "assets", "og"), {
+    recursive: true,
+    filter: (src) => src === join(REPO_ROOT, "examples", "og") || src.endsWith(".png"),
+  });
 
   const highlighter = await createHighlighterInstance();
   const searchEntries = [];

@@ -427,3 +427,94 @@ if (tocLinks.length) {
     for (const section of sections) observer.observe(section);
   }
 }
+
+// --- Accessible capability tabs (focusgroup + hidden="until-found") -------
+const tabContainers = [...document.querySelectorAll("[data-tabs]")];
+
+if (tabContainers.length) {
+  let useManualRoving = false;
+
+  if (!Object.hasOwn(HTMLElement.prototype, "focusGroup")) {
+    import("https://unpkg.com/@microsoft/focusgroup-polyfill@latest/dist/index.min.js")
+      .then((mod) => mod.polyfill?.())
+      .catch(() => {
+        useManualRoving = true;
+        for (const container of tabContainers) {
+          const tabs = [...container.querySelectorAll('.tablist button[id]')];
+          for (const tab of tabs) {
+            tab.tabIndex = tab.getAttribute("aria-selected") === "true" ? 0 : -1;
+          }
+        }
+      });
+  }
+
+  for (const container of tabContainers) {
+    const tablist = container.querySelector(".tablist");
+    const tabs = tablist ? [...tablist.querySelectorAll("button[id]")] : [];
+    const panels = [...container.querySelectorAll('[role="tabpanel"][aria-labelledby]')];
+    if (!tablist || !tabs.length || !panels.length) continue;
+
+    const panelByTabId = new Map(panels.map((p) => [p.getAttribute("aria-labelledby"), p]));
+    const tabById = new Map(tabs.map((t) => [t.id, t]));
+
+    const selectTab = (selectedTab, { scroll = true } = {}) => {
+      for (const tab of tabs) {
+        const isSelected = tab === selectedTab;
+        tab.setAttribute("aria-selected", String(isSelected));
+        tab.toggleAttribute("focusgroupstart", isSelected);
+        if (useManualRoving) tab.tabIndex = isSelected ? 0 : -1;
+        const panel = panelByTabId.get(tab.id);
+        if (!panel) continue;
+        if (isSelected) {
+          panel.removeAttribute("hidden");
+        } else {
+          panel.hidden = "until-found";
+        }
+      }
+      if (scroll) {
+        selectedTab.scrollIntoView({ block: "nearest", inline: "nearest", container: "nearest" });
+      }
+    };
+
+    for (const tab of tabs) {
+      tab.addEventListener("click", () => selectTab(tab));
+      tab.addEventListener("focus", () => selectTab(tab));
+    }
+
+    tablist.addEventListener("keydown", (event) => {
+      if (!useManualRoving) return;
+      const idx = tabs.indexOf(document.activeElement);
+      if (idx === -1) return;
+      const isRtl = getComputedStyle(tablist).direction === "rtl";
+      let nextIdx = -1;
+      if (event.key === "ArrowRight") nextIdx = (idx + (isRtl ? -1 : 1) + tabs.length) % tabs.length;
+      else if (event.key === "ArrowLeft") nextIdx = (idx + (isRtl ? 1 : -1) + tabs.length) % tabs.length;
+      else if (event.key === "Home") nextIdx = 0;
+      else if (event.key === "End") nextIdx = tabs.length - 1;
+      if (nextIdx !== -1) {
+        event.preventDefault();
+        tabs[nextIdx].focus();
+        selectTab(tabs[nextIdx]);
+      }
+    });
+
+    container.addEventListener("beforematch", (event) => {
+      const panel = event.target.closest?.('[role="tabpanel"]');
+      const tab = panel ? tabById.get(panel.getAttribute("aria-labelledby")) : null;
+      if (tab) selectTab(tab);
+    });
+
+    if (!CSS.supports("animation-timeline", "scroll()") && tabs.length > 1) {
+      const first = tabs[0];
+      const last = tabs[tabs.length - 1];
+      const edgeObserver = new IntersectionObserver((entries) => {
+        for (const { target, intersectionRatio } of entries) {
+          if (target === first) tablist.classList.toggle("more-start", intersectionRatio < 1);
+          if (target === last) tablist.classList.toggle("more-end", intersectionRatio < 1);
+        }
+      }, { root: tablist, threshold: 1, rootMargin: "1px" });
+      edgeObserver.observe(first);
+      edgeObserver.observe(last);
+    }
+  }
+}

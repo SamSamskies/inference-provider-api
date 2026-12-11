@@ -4,7 +4,7 @@
         <div class="wrap">
           <p class="eyebrow">Ecosystem</p>
           <h1>Implementations and apps.</h1>
-          <p class="lede">Placeholder: IPA is vendor-neutral. Any browser or extension can implement it; independent implementations are listed on equal terms.</p>
+          <p class="lede">IPA is an open, vendor-neutral specification. Any browser or extension can implement <code>window.inference</code>, and independent implementations are listed on equal terms.</p>
         </div>
       </section>
 
@@ -12,29 +12,33 @@
         <div class="wrap">
           <div class="section-head">
             <h2 id="impl-title">Compatible implementations</h2>
-            <p>Placeholder: injectors that provide <code>window.inference</code>. Setup and troubleshooting live on each implementation's own site.</p>
+            <p>Browser extensions and runtimes that inject <code>window.inference</code>. Installation steps, provider setup, and troubleshooting live on each implementation's own site.</p>
           </div>
 
           <article class="impl">
-            <div class="media-ph impl-logo">logo</div>
+            <div class="impl-logo" aria-hidden="true"><svg class="icon"><use href="#i-plug" /></svg></div>
             <div>
               <h3 style="margin:0 0 .35rem;font-size:1.25rem">Inference Bridge <span class="tag accent">Reference implementation</span></h3>
-              <p style="color:var(--muted);margin:0">Placeholder: browser extension that injects <code>window.inference</code> and connects to local or cloud providers.</p>
+              <p style="color:var(--muted);margin:0">Open-source reference extension that injects <code>window.inference</code>, stores credentials locally, prompts per origin and capability, and routes to cloud APIs, local Ollama, Ollama Cloud, Chrome On-device, or OpenAI-compatible servers.</p>
               <div class="platforms">
-                <span class="chip">Chrome</span><span class="chip">Firefox</span><span class="chip">Safari · iOS</span><span class="chip">Safari · macOS</span>
+                <span class="chip">Chrome</span><span class="chip">Firefox (Desktop &amp; Android)</span><span class="chip">Safari · iOS &amp; iPadOS</span><span class="chip">Safari · macOS</span>
               </div>
-              <p style="font-size:.875rem;color:var(--faint);margin:0">Capabilities advertised: toolCalling · webSearch · imageInput · … (confirm at build)</p>
+              <p style="font-size:.875rem;color:var(--faint);margin:0">Capabilities implemented: <code>toolCalling</code> · <code>webSearch</code> · <code>imageInput</code> · <code>imageOutput</code> · <code>options</code> · <code>methods.decide</code> · <code>decisionMedia</code> · <code>methods.transcribe</code> · <code>methods.synthesize</code> (subject to selected provider/model)</p>
+              <p style="font-size:.875rem;margin:.6rem 0 0"><a href="https://chromewebstore.google.com/detail/inference-bridge/ekjldffogogadhfhgkibgkfdhhikfamd">Chrome Web Store ↗</a> · <a href="https://addons.mozilla.org/en-US/firefox/addon/inference-bridge">Firefox Add-ons ↗</a> · <a href="https://apps.apple.com/us/app/inference-bridge/id6836825154">App Store ↗</a></p>
             </div>
             <div class="actions">
               <a class="btn primary" href="https://github.com/SamSamskies/inference-bridge#installation">Install ↗</a>
-              <a class="btn" href="https://github.com/SamSamskies/inference-bridge">Setup guide ↗</a>
+              <a class="btn" href="https://github.com/SamSamskies/inference-bridge">Setup &amp; docs ↗</a>
             </div>
           </article>
 
           <div class="card add-yours" style="margin-block-start:1.25rem">
-            <h3>Building an injector?</h3>
-            <p>Placeholder: open a PR to be listed. Implementer guide and conformance checklist arrive in Phase 2.</p>
-            <span class="card-foot"><a href="https://github.com/SamSamskies/inference-provider-api/issues/new">Propose a listing →</a></span>
+            <h3>Add your implementation</h3>
+            <p>Building an independent browser integration or extension for <code>window.inference</code>? Review the normative rules in <a href="/spec/"><code>SPEC.md</code></a> and the conformance assertions in <code>packages/ipa-tools/test/conformance</code>, then open an issue or pull request to be listed alongside Inference Bridge.</p>
+            <div class="card-foot" style="gap:1rem">
+              <a href="https://github.com/SamSamskies/inference-provider-api/issues/new">Propose a listing via issue →</a>
+              <a href="https://github.com/SamSamskies/inference-provider-api/pulls">Open a pull request →</a>
+            </div>
           </div>
         </div>
       </section>
@@ -43,12 +47,44 @@
         <div class="wrap">
           <div class="section-head">
             <h2 id="apps-title">Apps using IPA</h2>
-            <p>Placeholder: production apps that use IPA first, with a fallback when no injector is installed.</p>
+            <p>Production web apps that use <code>window.inference</code> first when an injector is installed, with a hosted fallback for visitors without one.</p>
           </div>
           <div class="grid" style="--min: 18rem">
-            <a class="card example-card" href="https://trendingnostr.vercel.app"><div class="media-ph">screenshot</div><div class="body"><h3>Trending Nostr</h3><p>Trending notes with Ask AI.</p><div class="card-foot"><span class="tag signal">IPA-first</span><span class="tag">hosted fallback</span></div></div></a>
-            <a class="card example-card" href="https://advancednostrsearch.vercel.app"><div class="media-ph">screenshot</div><div class="body"><h3>Advanced Nostr Search</h3><p>Search plus Ask AI.</p><div class="card-foot"><span class="tag signal">IPA-first</span><span class="tag">hosted fallback</span></div></div></a>
-            <div class="card example-card add-yours"><div class="media-ph">your app</div><div class="body"><h3>Your app here</h3><p>Placeholder: submission criteria.</p><div class="card-foot"><a href="https://github.com/SamSamskies/inference-provider-api/issues/new">Submit →</a></div></div></div>
+            <div class="card">
+              <div class="card-meta-row">
+                <span class="tag signal">IPA-first</span>
+                <span class="tag">hosted fallback</span>
+              </div>
+              <h3>Trending Nostr</h3>
+              <p>Trending Nostr notes with an Ask AI experience that routes through <code>window.inference</code> first and falls back to a hosted backend when unavailable.</p>
+              <div class="card-foot" style="gap:1rem">
+                <a href="https://trendingnostr.vercel.app">Open app ↗</a>
+                <a href="https://github.com/SamSamskies/trendingnostr">Source ↗</a>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-meta-row">
+                <span class="tag signal">IPA-first</span>
+                <span class="tag">hosted fallback</span>
+              </div>
+              <h3>Advanced Nostr Search</h3>
+              <p>Nostr search paired with IPA-first Ask AI, keeping user-controlled inference as the primary path while staying usable without an extension.</p>
+              <div class="card-foot" style="gap:1rem">
+                <a href="https://advancednostrsearch.vercel.app">Open app ↗</a>
+                <a href="https://github.com/SamSamskies/advancednostrsearch">Source ↗</a>
+              </div>
+            </div>
+            <div class="card add-yours">
+              <div class="card-meta-row">
+                <span class="tag">Open listing</span>
+              </div>
+              <h3>Add your app</h3>
+              <p>Ship an app that calls <code>window.inference</code> per <code>SPEC.md</code> and handles the missing-injector state cleanly? Submit a link to your live app or repository via GitHub.</p>
+              <div class="card-foot" style="gap:1rem">
+                <a href="https://github.com/SamSamskies/inference-provider-api/issues/new">Open an issue →</a>
+                <a href="https://github.com/SamSamskies/inference-provider-api/pulls">Submit a PR →</a>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -57,12 +93,16 @@
         <div class="wrap">
           <div class="section-head">
             <h2 id="libs-title">Libraries &amp; helpers</h2>
-            <p>Placeholder: first-party packages today; third-party helpers listed as they appear.</p>
+            <p>Application-side TypeScript packages maintained in this repository, plus space for community wrappers and adapters.</p>
           </div>
           <div class="grid" style="--min: 15rem">
-            <a class="card" href="/tools/#ipa-tools"><h3><code>ipa-tools</code></h3><p>Helpers and types.</p></a>
-            <a class="card" href="/tools/#ipa-prompt-api-fallback"><h3><code>ipa-prompt-api-fallback</code></h3><p>Prompt API fallback backend.</p></a>
-            <div class="card add-yours"><h3>Community helpers</h3><p>Placeholder: Phase 2.</p></div>
+            <a class="card" href="/tools/#ipa-tools"><h3><code>ipa-tools</code></h3><p>TypeScript types, <code>complete()</code>, <code>runTools()</code>, <code>createAgent()</code>, and <code>createInference()</code>.</p><span class="card-foot"><span class="arrow">Package docs →</span></span></a>
+            <a class="card" href="/tools/#ipa-prompt-api-fallback"><h3><code>ipa-prompt-api-fallback</code></h3><p>On-device Chrome Prompt API (<code>LanguageModel</code>) fallback backend for <code>createInference()</code>.</p><span class="card-foot"><span class="arrow">Package docs →</span></span></a>
+            <div class="card add-yours">
+              <h3>Add a library</h3>
+              <p>Built a framework hook, fallback backend, or conformance helper for IPA? Propose it via GitHub.</p>
+              <span class="card-foot"><a href="https://github.com/SamSamskies/inference-provider-api/issues/new">Submit on GitHub →</a></span>
+            </div>
           </div>
         </div>
       </section>

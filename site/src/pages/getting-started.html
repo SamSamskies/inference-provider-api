@@ -8,10 +8,10 @@
             <ol><li><a href="/getting-started/">Docs</a></li><li><a href="/getting-started/">Start here</a></li><li aria-current="page">Getting started</li></ol>
           </nav>
           <h1>Getting started</h1>
-          <p class="lede">Placeholder: add an IPA-powered feature that works when an injector is installed and degrades gracefully when it isn't. About 10 minutes.</p>
+          <p class="lede">Add an IPA-powered feature to a web app: detect <code>window.inference</code>, handle permission and streaming states, and fall back gracefully when no injector is installed.</p>
           <div class="page-meta">
             <span class="tag">Guide</span>
-            <span>Updated from repo at build time</span>
+            <span>Aligned with SPEC.md &amp; ipa-tools v3.4.0</span>
             <a href="/getting-started.md">Raw Markdown</a>
             <span class="copy">
               <button type="button" class="meta-action" data-copy-markdown="/getting-started.md">
@@ -26,21 +26,21 @@
 
           <div class="callout">
             <svg class="icon" aria-hidden="true"><use href="#i-file" /></svg>
-            <p><strong>IPA is an Experimental Draft.</strong> <span>Placeholder: the API may change; it is a proposal, not an adopted browser standard.</span></p>
+            <p><strong>IPA is an Experimental Draft.</strong> <span>It is an open proposed browser API, not an adopted web standard, and shapes may evolve before any formal standardization.</span></p>
           </div>
 
           <section id="prerequisites" tabindex="-1">
             <h2>Prerequisites</h2>
             <ul>
-              <li>Placeholder: a web page served over HTTPS or localhost</li>
-              <li>Placeholder: optional — a compatible injector to test the IPA path (see <a href="/ecosystem/">Ecosystem</a>)</li>
-              <li>Placeholder: optional — <code>npm install ipa-tools</code> for helpers</li>
+              <li>A top-level web page served over <code>https:</code> or loopback <code>http:</code> (<code>localhost</code>, <code>127.0.0.1</code>, <code>[::1]</code>). Opaque origins such as <code>file:</code> documents are not supported because grants are scoped by origin.</li>
+              <li>Optional: a compatible browser or extension injector to test the live IPA path (see <a href="/ecosystem/#implementations">Compatible implementations</a>).</li>
+              <li>Optional: <code>npm install ipa-tools</code> (or import from a pinned ESM CDN URL) for TypeScript types, <code>complete()</code>, <code>runTools()</code>, and <code>createInference()</code>.</li>
             </ul>
           </section>
 
           <section id="detect" tabindex="-1">
             <h2>1. Detect support</h2>
-            <p>Placeholder: check for <code>window.inference?.request</code> before enabling AI UI. Read <code>getFeatures()</code> for optional capabilities; missing flags mean unsupported.</p>
+            <p>Check <code>typeof window.inference?.request === "function"</code> before enabling IPA-only UI. Read <code>getFeatures?.() ?? {}</code> to inspect optional capabilities synchronously—missing or <code>false</code> flags mean unsupported. Never block first paint waiting for injection; if late injection matters, call <code>waitForInference()</code> from <code>ipa-tools</code> in the background.</p>
             <div class="code">
               <div class="code-head"><span>detect.js</span>
                 <span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="gs-detect" aria-label="Copy detection code"><svg class="icon idle" aria-hidden="true"><use href="#i-copy" /></svg><svg class="icon done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="tip" role="status"></span></span>
@@ -49,23 +49,28 @@
 const features = window.inference?.getFeatures?.() ?? {};
 
 askButton.hidden = !hasIpa;
-if (features.toolCalling) { /* enable tool-powered UI */ }</code></pre>
+if (features.toolCalling) {
+  // Enable page-executed function tools UI
+}
+if (features.webSearch) {
+  // Enable hosted web search toggle
+}</code></pre>
             </div>
           </section>
 
           <section id="injector" tabindex="-1">
             <h2>2. Install an injector to test</h2>
-            <p>Placeholder: short pointer only. Detailed extension setup and troubleshooting live on the implementation's own site.</p>
+            <p>Web apps do not bundle provider keys. To exercise <code>window.inference</code> locally, install any compatible injector. Setup, provider configuration, and extension troubleshooting live on each implementation's own site.</p>
             <div class="grid" style="--min: 14rem">
-              <a class="card" href="/ecosystem/#implementations">
-                <span class="tag accent" style="align-self:flex-start">Reference</span>
+              <a class="card" href="https://github.com/SamSamskies/inference-bridge#installation">
+                <span class="tag accent" style="align-self:flex-start">Reference implementation</span>
                 <h3>Inference Bridge</h3>
-                <p>Chrome · Firefox · Safari (iOS &amp; macOS)</p>
-                <span class="card-foot"><span class="arrow">Setup on its site ↗</span></span>
+                <p>Open-source extension for Chrome, Firefox, and Safari (iOS, iPadOS &amp; macOS).</p>
+                <span class="card-foot"><span class="arrow">Setup on GitHub ↗</span></span>
               </a>
-              <a class="card add-yours" href="/ecosystem/">
+              <a class="card add-yours" href="/ecosystem/#implementations">
                 <h3>Other implementations</h3>
-                <p>Placeholder: list grows as independent injectors ship.</p>
+                <p>Browse compatible injectors or propose your own implementation on the ecosystem page.</p>
                 <span class="card-foot"><span class="arrow">Ecosystem →</span></span>
               </a>
             </div>
@@ -73,66 +78,142 @@ if (features.toolCalling) { /* enable tool-powered UI */ }</code></pre>
 
           <section id="states" tabindex="-1">
             <h2>3. Handle waiting and permission</h2>
-            <p>Placeholder: the injector owns the permission prompt. Show a pending state until the <code>accepted</code> chunk; it means permission resolved (possibly from an existing grant), not that a prompt appeared.</p>
+            <p>A request begins lazily when your code starts iterating the returned <code>AsyncIterable</code>. The injector owns the origin-scoped permission prompt and provider/model choice; your page should show a waiting state until the <code>accepted</code> chunk arrives. An <code>accepted</code> chunk signals that permission resolved (including from a saved grant—never assume a prompt was shown). Non-streaming providers may skip <code>delta</code> and yield only <code>accepted</code> followed by <code>done</code>. Iteration throws on failure: check <code>error.code</code> (or <code>isInferenceError(error)</code>) rather than <code>instanceof</code> across isolated extension worlds, and pass an <code>AbortSignal</code> if your UI supports cancellation.</p>
             <ol class="states" aria-label="Request lifecycle">
               <li class="state waiting"><strong><span class="pulse" aria-hidden="true"></span>Waiting</strong><span>Injector may be prompting the user</span></li>
-              <li class="state accepted"><strong><code>accepted</code></strong><span>Provider call may begin</span></li>
-              <li class="state"><strong><code>delta</code></strong><span>Append streamed text</span></li>
-              <li class="state"><strong><code>done</code></strong><span>Final message &amp; usage</span></li>
+              <li class="state accepted"><strong><code>accepted</code></strong><span>Permission resolved; call may begin</span></li>
+              <li class="state"><strong><code>delta</code></strong><span>Append streamed text (optional)</span></li>
+              <li class="state"><strong><code>done</code></strong><span>Final message &amp; optional usage</span></li>
               <li class="state error"><strong>Error</strong><span>Check <code>error.code</code></span></li>
             </ol>
             <div class="code">
               <div class="code-head"><span>states.js</span>
                 <span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="gs-states" aria-label="Copy state handling code"><svg class="icon idle" aria-hidden="true"><use href="#i-copy" /></svg><svg class="icon done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="tip" role="status"></span></span>
               </div>
-<pre><code id="gs-states" data-lang="js">status.textContent = "Waiting for permission…";
+<pre><code id="gs-states" data-lang="js">const controller = new AbortController();
+let replyText = "";
+status.textContent = "Waiting for permission…";
+
 try {
-  for await (const chunk of window.inference.request(req)) {
-    if (chunk.type === "accepted") status.textContent = "Thinking…";
-    else if (chunk.type === "delta") reply.append(chunk.content);
-    else if (chunk.type === "done") status.textContent = "";
+  for await (const chunk of window.inference.request({
+    method: "chat",
+    messages: [{ role: "user", content: promptInput.value }],
+    signal: controller.signal,
+  })) {
+    if (chunk.type === "accepted") {
+      status.textContent = "Thinking…";
+    } else if (chunk.type === "delta") {
+      replyText += chunk.content;
+      reply.textContent = replyText;
+    } else if (chunk.type === "done") {
+      status.textContent = `Done (${chunk.model})`;
+      if (!replyText && typeof chunk.message.content === "string") {
+        reply.textContent = chunk.message.content;
+      }
+    }
   }
 } catch (error) {
-  if (error.code === "permission_denied") showDenied();
+  if (error?.code === "permission_denied") {
+    status.textContent = "Permission was denied for this origin.";
+  } else if (error?.code === "unavailable") {
+    status.textContent = "No provider is ready in your injector.";
+  } else if (error?.code === "aborted") {
+    status.textContent = "Cancelled.";
+  } else {
+    status.textContent = error?.message ?? "Inference failed.";
+  }
 }</code></pre>
             </div>
           </section>
 
           <section id="fallback" tabindex="-1">
             <h2>4. Add a progressive fallback</h2>
-            <p>Placeholder: most users won't have an injector yet. <code>createInference()</code> from <code>ipa-tools</code> uses IPA when present and one optional fallback otherwise.</p>
+            <p>Because many users do not have an IPA injector installed yet, <code>createInference()</code> from <code>ipa-tools</code> routes to <code>window.inference</code> first and falls back to at most one configured <code>InferenceBackend</code> only when IPA is unavailable. If an injector is present, <code>createInference()</code> never falls back on <code>permission_denied</code>, <code>invalid_request</code>, or provider errors.</p>
             <div class="table-wrap" role="region" aria-labelledby="fb-cap" tabindex="0">
               <table>
                 <caption id="fb-cap">Fallback options</caption>
                 <thead><tr><th scope="col">Option</th><th scope="col">Runs where</th><th scope="col">Notes</th></tr></thead>
                 <tbody>
-                  <tr><th scope="row"><code>ipa-prompt-api-fallback</code></th><td data-label="Runs where">On-device (Chrome Prompt API)</td><td data-label="Notes">Chat only; disclose model download</td></tr>
-                  <tr><th scope="row">Hosted fallback</th><td data-label="Runs where">Your server</td><td data-label="Notes">You pay and hold data; implement <code>InferenceBackend</code></td></tr>
-                  <tr><th scope="row">None</th><td data-label="Runs where">—</td><td data-label="Notes">Hide AI UI when IPA is unavailable</td></tr>
+                  <tr><th scope="row"><code>ipa-prompt-api-fallback</code></th><td data-label="Runs where">On-device (Chrome Prompt API)</td><td data-label="Notes">Chat only; check <code>probe()</code> and disclose multi-GB model download before <code>"downloadable"</code> runs</td></tr>
+                  <tr><th scope="row">Hosted fallback</th><td data-label="Runs where">Your server</td><td data-label="Notes">App operator handles auth, quotas, and billing; implement <code>InferenceBackend</code></td></tr>
+                  <tr><th scope="row">None</th><td data-label="Runs where">—</td><td data-label="Notes">Omit <code>fallbacks</code> or hide AI UI when <code>window.inference</code> is absent</td></tr>
                 </tbody>
               </table>
             </div>
             <div class="callout warn">
               <svg class="icon" aria-hidden="true"><use href="#i-shield" /></svg>
-              <p><strong>Fallbacks are not IPA.</strong> <span>Placeholder: no injector permission prompt, no user-chosen provider; never assign a fallback to <code>window.inference</code>.</span></p>
+              <p><strong>Fallbacks are not IPA.</strong> <span>A fallback adapter has no injector permission prompt, no user-chosen provider or model, and no browser <code>permission_denied</code>. Never assign a fallback backend to <code>window.inference</code>—<code>isInferenceAvailable()</code> must remain <code>false</code> when no injector is installed.</span></p>
             </div>
           </section>
 
           <section id="example" tabindex="-1">
             <h2>5. Minimal working example</h2>
-            <p>Placeholder: complete, copyable single-file example.</p>
+            <p>Save this file and serve it over <code>localhost</code> or <code>https:</code>. It uses <code>createInference()</code> from <code>ipa-tools</code> with no bundler, streams chat chunks through <code>window.inference</code> when an injector is present, and handles missing-injector, permission-denied, and cancellation states cleanly.</p>
             <div class="code">
               <div class="code-head"><span>index.html</span>
                 <span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="gs-example" aria-label="Copy minimal example"><svg class="icon idle" aria-hidden="true"><use href="#i-copy" /></svg><svg class="icon done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="tip" role="status"></span></span>
               </div>
-<pre><code id="gs-example" data-lang="html">&lt;button id="ask"&gt;Ask&lt;/button&gt;
+<pre><code id="gs-example" data-lang="html">&lt;!doctype html&gt;
+&lt;meta charset="utf-8" /&gt;
+&lt;input id="prompt" value="Explain IPA in two sentences." /&gt;
+&lt;button id="ask"&gt;Ask&lt;/button&gt;
+&lt;button id="cancel" hidden&gt;Cancel&lt;/button&gt;
+&lt;p id="status"&gt;&lt;/p&gt;
 &lt;output id="reply"&gt;&lt;/output&gt;
+
 &lt;script type="module"&gt;
-  import { createInference } from "https://esm.sh/ipa-tools";
+  import { createInference, isInferenceAvailable, isInferenceError } from "https://esm.sh/ipa-tools@3.4.0";
+
   const inference = createInference();
+  const prompt = document.getElementById("prompt");
+  const ask = document.getElementById("ask");
+  const cancel = document.getElementById("cancel");
+  const status = document.getElementById("status");
+  const reply = document.getElementById("reply");
+
+  if (!isInferenceAvailable()) {
+    status.textContent = "No IPA injector detected. Install a compatible provider to run this request.";
+  }
+
+  let controller;
+  cancel.onclick = () =&gt; controller?.abort();
+
   ask.onclick = async () =&gt; {
-    const { message } = await inference.complete({ /* … */ });
-    reply.textContent = message.content ?? "";
+    controller = new AbortController();
+    cancel.hidden = false;
+    reply.textContent = "";
+    status.textContent = "Waiting for permission…";
+
+    try {
+      for await (const chunk of inference.request({
+        method: "chat",
+        messages: [{ role: "user", content: prompt.value }],
+        signal: controller.signal,
+      })) {
+        if (chunk.type === "accepted") {
+          status.textContent = "Thinking…";
+        } else if (chunk.type === "delta") {
+          reply.textContent += chunk.content;
+        } else if (chunk.type === "done") {
+          if (!reply.textContent &amp;&amp; typeof chunk.message.content === "string") {
+            reply.textContent = chunk.message.content;
+          }
+          status.textContent = `Completed (${chunk.model})`;
+        }
+      }
+    } catch (error) {
+      if (isInferenceError(error) &amp;&amp; error.code === "permission_denied") {
+        status.textContent = "Permission denied for this origin.";
+      } else if (isInferenceError(error) &amp;&amp; error.code === "unavailable") {
+        status.textContent = "No compatible IPA injector or configured provider is ready.";
+      } else if (isInferenceError(error) &amp;&amp; error.code === "aborted") {
+        status.textContent = "Request cancelled.";
+      } else {
+        status.textContent = error?.message ?? "Request failed.";
+      }
+    } finally {
+      cancel.hidden = true;
+    }
   };
 &lt;/script&gt;</code></pre>
             </div>
@@ -141,9 +222,9 @@ try {
           <section id="next" tabindex="-1">
             <h2>Next steps</h2>
             <div class="grid" style="--min: 13rem">
-              <a class="card" href="/api/"><h3>API reference</h3><p>Types, capabilities, errors.</p></a>
-              <a class="card" href="/tools/#examples"><h3>Examples</h3><p>11 live demos.</p></a>
-              <a class="card" href="/tools/#skill"><h3>Agent skill</h3><p>Build with a coding agent.</p></a>
+              <a class="card" href="/api/"><h3>API reference</h3><p>Types, optional capabilities, permissions, and errors.</p></a>
+              <a class="card" href="/tools/#examples"><h3>Examples</h3><p>11 live interactive demos.</p></a>
+              <a class="card" href="/tools/#skill"><h3>Agent skill</h3><p>Integrate IPA with a coding agent.</p></a>
             </div>
           </section>
 

@@ -4,7 +4,7 @@
         <div class="wrap">
           <p class="eyebrow">FAQ</p>
           <h1>Frequently asked questions.</h1>
-          <p class="lede">Placeholder: privacy, security, cost, and how IPA relates to other browser AI efforts.</p>
+          <p class="lede">Answers on key custody, origin permissions, billing responsibility, Experimental Draft status, and how IPA compares to other browser AI approaches.</p>
         </div>
       </section>
 
@@ -13,16 +13,16 @@
           <section class="faq faq-group" id="faq-privacy-group" aria-labelledby="faq-privacy">
             <h2 id="faq-privacy">Privacy &amp; security</h2>
             <details>
-              <summary>Can a website see my API keys?</summary>
-              <div class="answer"><p>Placeholder answer: no — keys stay in the injector; pages never receive them.</p></div>
+              <summary>Can a website see my API keys or which provider I use?</summary>
+              <div class="answer"><p>No. API keys and provider credentials stay inside the injector and must never be exposed to page scripts. <code>getFeatures()</code> exposes only an identity-free snapshot of supported API capabilities—never provider names, model IDs, voice IDs, account state, or whether an origin has a grant. A site only learns a model string if the final <code>done.model</code> field includes it.</p></div>
             </details>
             <details>
               <summary>Who decides which provider sees my data?</summary>
-              <div class="answer"><p>Placeholder answer: the user, via the injector's origin-scoped permission and routing.</p></div>
+              <div class="answer"><p>The user decides. The API is only available to top-level pages in a secure context (<code>https:</code> or loopback <code>http:</code>, never <code>file:</code> or opaque origins). Before sending any request content to a provider, the injector obtains origin-scoped permission where the user selects the provider and model (plus voice for synthesis). Remembered grants bind to that exact route, and changing a global default never silently rewrites existing site grants.</p></div>
             </details>
             <details>
-              <summary>What does the permission prompt cover?</summary>
-              <div class="answer"><p>Placeholder answer: per origin, method, and capability. It does not approve side effects your page executes from tool calls.</p></div>
+              <summary>What does the permission prompt cover—and what doesn't it cover?</summary>
+              <div class="answer"><p>Grants are scoped by origin, method (<code>chat</code>, <code>decide</code>, <code>transcribe</code>, <code>synthesize</code>), and capability. A plain chat grant never authorizes function tools, hosted web search, image input, image output, typed decisions, decision images, or speech. However, an IPA grant only authorizes inference—it does not approve side effects your web app executes from model tool calls (such as deleting data or sending messages). Pages should disclose what tools send and confirm consequential actions in app UI.</p></div>
             </details>
           </section>
 
@@ -30,7 +30,7 @@
             <h2 id="faq-cost">Pricing &amp; billing</h2>
             <details>
               <summary>Who pays for inference?</summary>
-              <div class="answer"><p>Placeholder answer: whoever owns the provider account the user selects. Billing is a non-goal of IPA. Hosted fallbacks are paid by the app operator.</p></div>
+              <div class="answer"><p>Whoever controls the provider route being called. For standard IPA requests through <code>window.inference</code>, the user chooses their own cloud account or local model runtime—billing and authentication are explicit non-goals of the specification. If an application configures a hosted fallback backend (such as through <code>createInference()</code> when no injector is installed), the application operator pays for and operates that fallback endpoint.</p></div>
             </details>
           </section>
 
@@ -38,19 +38,19 @@
             <h2 id="faq-compare">How IPA compares</h2>
             <details>
               <summary>How is this different from Chrome's Built-in AI / Prompt API?</summary>
-              <div class="answer"><p>Placeholder answer: <code>LanguageModel</code> runs a browser-chosen on-device model; IPA lets the user route to any cloud or local provider. They compose — the Prompt API can be a fallback.</p></div>
+              <div class="answer"><p>Chrome's Built-in AI Prompt API (<code>LanguageModel</code>) exposes a browser-managed, on-device model chosen by the browser vendor. IPA (<code>window.inference</code>) lets the user route requests to any provider or model they configure—cloud or local—across browsers. They complement each other: <code>ipa-prompt-api-fallback</code> lets apps using <code>createInference()</code> fall back to Chrome's Prompt API when no IPA injector is installed.</p></div>
             </details>
             <details>
               <summary>How is this different from WebLLM, WebGPU, or WebNN?</summary>
-              <div class="answer"><p>Placeholder answer: those run model weights in the page; IPA is a request interface and doesn't ship weights.</p></div>
+              <div class="answer"><p>WebLLM, WebGPU, and WebNN execute model weights inside the browser tab, requiring the page to download or load weights into device memory. IPA is an out-of-page request interface: websites do not ship or manage model weights, and the user's injector can route to a local server (like Ollama), an on-device runtime, or a remote cloud provider behind the same contract.</p></div>
             </details>
             <details>
-              <summary>Why not just "bring your own key"?</summary>
-              <div class="answer"><p>Placeholder answer: BYOK hands secrets to every app; IPA keeps them with the user's injector.</p></div>
+              <summary>Why not just "bring your own key" (BYOK) in every app?</summary>
+              <div class="answer"><p>BYOK forces users to paste raw API keys into every website they visit, exposing credentials to untrusted origins and requiring every app to integrate vendor SDKs and manage key storage. With IPA, secrets live once in the user's injector, and apps receive only origin-scoped responses.</p></div>
             </details>
             <details>
               <summary>What does NIP-07 have to do with this?</summary>
-              <div class="answer"><p>Placeholder answer: design inspiration — NIP-07 separates Nostr apps from key management via an injected <code>window.nostr</code>.</p></div>
+              <div class="answer"><p><a href="https://github.com/nostr-protocol/nips/blob/master/07.md">NIP-07</a> is the direct design inspiration for IPA. Just as NIP-07 separates Nostr web apps from private key custody via an injected <code>window.nostr</code> capability, IPA separates AI-powered web apps from provider credentials and model routing via <code>window.inference</code>.</p></div>
             </details>
 
             <div class="table-wrap" role="region" aria-labelledby="cmp-cap" tabindex="0" style="margin-block-start:1.5rem">
@@ -70,12 +70,12 @@
           <section class="faq faq-group" id="faq-status-group" aria-labelledby="faq-status">
             <h2 id="faq-status">Status</h2>
             <details>
-              <summary>Is IPA a web standard?</summary>
-              <div class="answer"><p>Placeholder answer: no — it's an Experimental Draft proposal, not adopted by any standards body or browser vendor.</p></div>
+              <summary>Is IPA an adopted web standard?</summary>
+              <div class="answer"><p>No. IPA is currently an open <strong>Experimental Draft</strong> proposal, not an adopted standard from W3C, WHATWG, or any browser vendor. The specification is published openly on GitHub so application developers and implementers can test ideas and propose changes.</p></div>
             </details>
             <details>
               <summary>Is IPA tied to Inference Bridge?</summary>
-              <div class="answer"><p>Placeholder answer: no — Inference Bridge is one reference implementation; anyone can implement the spec.</p></div>
+              <div class="answer"><p>No. <a href="/ecosystem/#implementations">Inference Bridge</a> is an open-source reference implementation used to validate the draft specification, not the owner of the standard. Anyone can implement <code>window.inference</code> according to <a href="/spec/"><code>SPEC.md</code></a>, and independent implementations are listed on equal terms.</p></div>
             </details>
           </section>
 

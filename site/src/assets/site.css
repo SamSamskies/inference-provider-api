@@ -138,6 +138,7 @@ pre {
   border-radius: 4px;
   background: var(--surface);
   border: 1px solid var(--line);
+  color: var(--ink);
   white-space: nowrap;
 }
 
@@ -1847,6 +1848,11 @@ a.card {
 .lede {
   font-size: 1.1875rem;
   color: var(--muted);
+
+  code {
+    color: color-mix(in oklab, var(--accent) 65%, var(--ink));
+    font-weight: 500;
+  }
 }
 
 .breadcrumbs ol {
@@ -2498,11 +2504,21 @@ a.card {
   padding: 0;
   overflow: hidden;
 
-  .media-ph {
+  .media-ph,
+  .example-thumb {
     border-radius: 0;
     border: 0;
     border-block-end: 1px solid var(--line);
     --ratio: 1200 / 630;
+  }
+
+  .example-thumb {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 1200 / 630;
+    object-fit: cover;
+    background: var(--surface);
   }
 
   .body {
@@ -2511,6 +2527,129 @@ a.card {
     flex-direction: column;
     gap: 0.4rem;
     flex: 1;
+  }
+}
+
+.card-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-block-end: 0.25rem;
+}
+
+/* ---------- Capability example tabs ---------- */
+
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.code-tabs {
+  margin-block: 1.5rem;
+}
+
+.tablist {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-snap-type: inline proximity;
+  --fade-size: 2.5rem;
+  --fade-dir: right;
+  --fade-start-pos: 0;
+  --fade-end-pos: 100%;
+  scroll-padding-inline: var(--fade-size);
+  border-block-end: 1px solid var(--line);
+  margin-block-end: 1rem;
+  mask:
+    linear-gradient(black, black) no-clip subtract,
+    linear-gradient(to var(--fade-dir), black, transparent) var(--fade-start-pos) 0 / var(--fade-start) 100% no-repeat no-clip,
+    linear-gradient(to var(--fade-dir), transparent, black) var(--fade-end-pos) 0 / var(--fade-end) 100% no-repeat no-clip;
+  animation: reveal-fade-start linear both, hide-fade-end linear both;
+  animation-timeline: scroll(self inline);
+  animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+  transition: --fade-start 0.2s, --fade-end 0.2s;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  &:dir(rtl) {
+    --fade-dir: left;
+    --fade-start-pos: 100%;
+    --fade-end-pos: 0;
+  }
+
+  &.more-start {
+    --fade-start: var(--fade-size);
+  }
+
+  &.more-end {
+    --fade-end: var(--fade-size);
+  }
+
+  button {
+    flex: none;
+    scroll-snap-align: start;
+    position: relative;
+    padding: 0.65rem 0.9rem;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--ink);
+    }
+
+    &[aria-selected="true"] {
+      color: var(--accent);
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        border-block-end: 3px solid var(--accent);
+      }
+    }
+  }
+}
+
+@keyframes reveal-fade-start {
+  to {
+    --fade-start: var(--fade-size);
+  }
+}
+
+@keyframes hide-fade-end {
+  from {
+    --fade-end: var(--fade-size);
+  }
+}
+
+.tabpanel-inner {
+  padding-block-start: 0.25rem;
+
+  .tab-note {
+    margin: 0 0 0.85rem;
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+
+  .code {
+    margin-block: 0;
   }
 }
 
@@ -2534,12 +2673,19 @@ a.card {
 }
 
 .impl-logo {
+  display: grid;
+  place-items: center;
   inline-size: 4.5rem;
   block-size: 4.5rem;
   border-radius: var(--radius);
-  --ratio: 1;
-  padding: 0;
-  font-size: 0.625rem;
+  border: 1px solid var(--line);
+  background: var(--accent-soft);
+  color: var(--accent);
+
+  .icon {
+    inline-size: 2rem;
+    block-size: 2rem;
+  }
 }
 
 .impl .platforms {
@@ -2682,6 +2828,9 @@ a.card {
   .toc-nav a:is(:target-current, .target-current) {
     background: Highlight;
     border-color: Highlight;
+  }
+  .tablist button[aria-selected="true"]::after {
+    border-block-end-color: Highlight;
   }
   .status-pill::before,
   .arch-caption .dot {
