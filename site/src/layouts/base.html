@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") ?? "light dark"; } catch {}
+    </script>
+    <title><!--@title--></title>
+    <meta name="description" content="<!--@description-->" />
+    <link rel="canonical" href="<!--@canonical-->" />
+    <link rel="alternate" type="text/markdown" href="<!--@mdUrl-->" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Inference Provider API" />
+    <meta property="og:title" content="<!--@title-->" />
+    <meta property="og:description" content="<!--@description-->" />
+    <meta property="og:url" content="<!--@canonical-->" />
+    <meta property="og:image" content="<!--@ogImage-->" />
+    <meta property="og:image:alt" content="<!--@ogImageAlt-->" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="<!--@title-->" />
+    <meta name="twitter:description" content="<!--@description-->" />
+    <meta name="twitter:image" content="<!--@ogImage-->" />
+    <meta name="twitter:image:alt" content="<!--@ogImageAlt-->" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&family=Instrument+Serif:ital@0;1&display=swap" />
+    <link rel="stylesheet" href="/assets/site.css" />
+    <script src="/assets/site.js" defer></script>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="i-mark" viewBox="0 0 32 32"><rect x="1" y="1" width="30" height="30" rx="9" fill="var(--ink)"/><rect x="10" y="8.5" width="3.25" height="9" rx="1.6" fill="var(--paper)"/><rect x="18.75" y="8.5" width="3.25" height="9" rx="1.6" fill="var(--paper)"/><circle cx="16" cy="22.5" r="2.25" fill="var(--accent)"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+      <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .5A11.5 11.5 0 0 0 8.36 22.9c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+      <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 8.2-8.2M17 6l2 2M15 8l2 2"/></symbol>
+      <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.5-8.97A6 6 0 0 1 18 9a4 4 0 0 1 0 9H7Z"/></symbol>
+      <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+      <symbol id="i-plug" viewBox="0 0 24 24"><path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0V8ZM12 17v5"/></symbol>
+      <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 4l-4 16"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2V5Z"/><path d="M4 19a2 2 0 0 1 2-2h14"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8l-5-5Z"/><path d="M14 3v5h5"/></symbol>
+      <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></symbol>
+      <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+      <symbol id="i-hash" viewBox="0 0 24 24"><path d="M5 9h14M5 15h14M10 3 8 21M16 3l-2 18"/></symbol>
+    </svg>
+
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a class="brand" href="/">
+          <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-mark" /></svg>
+          <span class="brand-name">IPA<small>Inference Provider API</small></span>
+        </a>
+        <span class="status-pill">Experimental Draft</span>
+        <nav class="site-nav" aria-label="Primary">
+          <button class="menu-button" type="button" popovertarget="site-menu" aria-controls="site-menu">
+            <svg class="icon" aria-hidden="true"><use href="#i-menu" /></svg>
+            <span>Menu</span>
+          </button>
+          <ul id="site-menu" class="site-menu" popover="auto">
+            <li><a href="/getting-started/">Docs</a></li>
+            <li><a href="/api/">API</a></li>
+            <li><a href="/spec/">Spec</a></li>
+            <li><a href="/tools/">Tools</a></li>
+            <li><a href="/ecosystem/">Ecosystem</a></li>
+            <li><a href="/faq/">FAQ</a></li>
+          </ul>
+        </nav>
+        <div class="header-actions">
+          <button class="search-trigger" type="button" command="show-modal" commandfor="search">
+            <svg class="icon" aria-hidden="true"><use href="#i-search" /></svg>
+            <span class="label">Search</span>
+            <kbd aria-hidden="true">⌘K</kbd>
+          </button>
+          <a class="icon-btn" href="https://github.com/SamSamskies/inference-provider-api" aria-label="GitHub repository">
+            <svg class="icon" aria-hidden="true"><use href="#i-github" /></svg>
+          </a>
+          <button class="icon-btn theme-toggle" type="button">
+            <span class="to-dark"><svg class="icon" aria-hidden="true"><use href="#i-moon" /></svg><span class="visually-hidden">Switch to dark theme</span></span>
+            <span class="to-light"><svg class="icon" aria-hidden="true"><use href="#i-sun" /></svg><span class="visually-hidden">Switch to light theme</span></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <dialog id="search" class="search-dialog" closedby="any" aria-labelledby="search-title">
+      <div class="search-field">
+        <svg class="icon" aria-hidden="true"><use href="#i-search" /></svg>
+        <input type="search" placeholder="Search docs, API reference, and spec" aria-label="Search the site" autofocus />
+        <form method="dialog"><button class="icon-btn" aria-label="Close search"><kbd>Esc</kbd></button></form>
+      </div>
+      <div class="search-body">
+        <h1 id="search-title">Suggested</h1>
+        <div class="result-group">
+          <h2>Docs</h2>
+          <ul>
+            <li><a class="result" href="/getting-started/"><svg class="icon" aria-hidden="true"><use href="#i-book" /></svg><strong>Getting started</strong><span>Feature detection, permission states, fallbacks</span></a></li>
+            <li><a class="result" href="/getting-started/#fallback"><svg class="icon" aria-hidden="true"><use href="#i-book" /></svg><strong>Progressive fallback with createInference()</strong><span>Getting started › Step 4</span></a></li>
+          </ul>
+        </div>
+        <div class="result-group">
+          <h2>API reference</h2>
+          <ul>
+            <li><a class="result" href="/api/#capabilities"><svg class="icon" aria-hidden="true"><use href="#i-code" /></svg><strong>Optional capabilities</strong><span>toolCalling, webSearch, imageInput, decide…</span></a></li>
+            <li><a class="result" href="/api/#errors"><svg class="icon" aria-hidden="true"><use href="#i-code" /></svg><strong>Error codes</strong><span>permission_denied, invalid_request, unavailable…</span></a></li>
+          </ul>
+        </div>
+        <div class="result-group">
+          <h2>Specification</h2>
+          <ul>
+            <li><a class="result" href="/spec/#behavior"><svg class="icon" aria-hidden="true"><use href="#i-hash" /></svg><strong>Behavior</strong><span>SPEC.md › §3</span></a></li>
+            <li><a class="result" href="/spec/#security"><svg class="icon" aria-hidden="true"><use href="#i-hash" /></svg><strong>Security</strong><span>SPEC.md › §12</span></a></li>
+          </ul>
+        </div>
+        <p class="no-results" hidden>No matches found.</p>
+      </div>
+      <div class="search-foot">
+        <span><kbd>↑↓</kbd> navigate</span><span><kbd>Tab</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>Esc</kbd> close</span>
+      </div>
+    </dialog>
+
+<!--@content-->
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a class="brand" href="/">
+              <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><use href="#i-mark" /></svg>
+              <span class="brand-name">IPA</span>
+            </a>
+            <p>An open, vendor-neutral proposal for user-controlled inference on the web.</p>
+            <span class="status-pill">Experimental Draft</span>
+          </div>
+          <div>
+            <h2>Learn</h2>
+            <ul>
+              <li><a href="/getting-started/">Getting started</a></li>
+              <li><a href="/api/">API reference</a></li>
+              <li><a href="/spec/">Specification</a></li>
+              <li><a href="/faq/">FAQ</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Build</h2>
+            <ul>
+              <li><a href="/tools/#ipa-tools">ipa-tools</a></li>
+              <li><a href="/tools/#ipa-prompt-api-fallback">ipa-prompt-api-fallback</a></li>
+              <li><a href="/tools/#skill">build-with-ipa skill</a></li>
+              <li><a href="/tools/#examples">Examples</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Project</h2>
+            <ul>
+              <li><a href="/ecosystem/">Ecosystem</a></li>
+              <li><a href="https://github.com/SamSamskies/inference-provider-api">GitHub</a></li>
+              <li><a href="https://github.com/SamSamskies/inference-provider-api/commits/main/SPEC.md">Spec history</a></li>
+              <li><a href="/llms.txt">llms.txt</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="legal">
+          <span>IPA is a proposal, not an adopted web standard, and is not affiliated with any browser vendor.</span>
+          <span>MIT License</span>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

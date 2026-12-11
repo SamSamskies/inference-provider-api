@@ -1,0 +1,332 @@
+<!--@meta {"title":"Inference Provider API — Proposed browser API for user-controlled AI","description":"An open proposed browser API (Experimental Draft) for provider-agnostic, user-controlled AI inference on the web.","ogImageAlt":"Inference Provider API — user-controlled AI inference for the web via window.inference","group":"Docs","icon":"book"} -->
+    <main id="main">
+      <!-- HERO -->
+      <section id="overview" class="hero" aria-labelledby="hero-title">
+        <div class="wrap hero-grid">
+          <div>
+            <p class="eyebrow"><span class="status-pill">Experimental Draft</span> Proposed browser API</p>
+            <h1 id="hero-title">AI features for the web. <span class="serif">Inference the user controls.</span></h1>
+            <p class="lede">Ask the browser for inference through <code>window.inference</code> instead of calling providers directly. The user's browser or extension handles permission and routes to their chosen cloud or local model.</p>
+            <div class="hero-ctas">
+              <a class="btn primary" href="/getting-started/">Get started <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a>
+              <a class="btn" href="/spec/">Read the spec</a>
+            </div>
+            <div class="hero-meta">
+              <span><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>No app-managed API keys</span>
+              <span><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Cloud &amp; local providers</span>
+              <span><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg>Backend optional</span>
+            </div>
+          </div>
+
+          <div class="code">
+            <div class="code-head">
+              <span>app.js</span>
+              <span class="copy">
+                <button type="button" class="copy-button" command="--copy" commandfor="hero-code" aria-label="Copy example code">
+                  <svg class="icon idle" aria-hidden="true"><use href="#i-copy" /></svg>
+                  <svg class="icon done" aria-hidden="true"><use href="#i-check" /></svg>
+                </button>
+                <span class="tip" role="status"></span>
+              </span>
+            </div>
+<pre><code id="hero-code" data-lang="js">if (window.inference?.request) {
+  let reply = "";
+  for await (const chunk of window.inference.request({
+    method: "chat",
+    messages: [{ role: "user", content: "Hello" }],
+  })) {
+    if (chunk.type === "accepted") setStatus("Thinking…");
+    if (chunk.type === "delta") reply += chunk.content;
+    if (chunk.type === "done") render(reply, chunk.message);
+  }
+}</code></pre>
+            <div class="stream" aria-label="Example stream of chunks">
+              <span class="label">stream →</span>
+              <span class="chunk accepted" style="--i:0">accepted</span>
+              <span class="chunk" style="--i:1">delta "Hi"</span>
+              <span class="chunk" style="--i:2">delta " there"</span>
+              <span class="chunk" style="--i:3">delta "!"</span>
+              <span class="chunk done" style="--i:4">done</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROBLEM -->
+      <section id="problem" class="section" aria-labelledby="problem-title">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">The problem</p>
+            <h2 id="problem-title">Every AI web app rebuilds the same plumbing.</h2>
+            <p>Adding AI to a static site or client-side web app forces developers to choose between asking users for raw API keys, standing up a paid backend proxy, or locking into a single vendor.</p>
+          </div>
+          <div class="grid problems">
+            <div class="card">
+              <h3><span class="strike">Ask users for API keys</span></h3>
+              <p>Pasting secrets into every site forces users to trust arbitrary origins with billing credentials and account access.</p>
+            </div>
+            <div class="card">
+              <h3><span class="strike">Integrate every provider</span></h3>
+              <p>Each vendor has its own SDK, streaming format, tool schema, and model churn that every web app has to maintain.</p>
+            </div>
+            <div class="card">
+              <h3><span class="strike">Proxy through a backend</span></h3>
+              <p>Simple client-side apps end up running servers, accounts, and metering just to forward prompts to a model.</p>
+            </div>
+            <div class="card">
+              <h3><span class="strike">Invent permission UX</span></h3>
+              <p>Every site designs its own ad-hoc consent dialog, leaving users with no consistent way to approve or revoke access.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ARCHITECTURE -->
+      <section class="section alt" id="how-it-works" aria-labelledby="arch-title">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">How it works</p>
+            <h2 id="arch-title">Apps ask. <span class="serif">Users route.</span></h2>
+            <p>Inspired by <a href="https://github.com/nostr-protocol/nips/blob/master/07.md">NIP-07</a>, IPA separates web applications from inference providers. A browser or extension acts as the trusted injector in the middle—guarding credentials, enforcing origin-scoped permissions, and routing requests wherever the user chooses.</p>
+          </div>
+
+          <div class="arch" role="list" aria-label="Request path from app to provider">
+            <article class="arch-node" role="listitem">
+              <header><h3>Your web app</h3><svg class="icon" aria-hidden="true"><use href="#i-code" /></svg></header>
+              <p>Feature-detects <code>window.inference</code>, sends a provider-agnostic request, and renders the stream.</p>
+              <ul>
+                <li><code>request()</code></li>
+                <li><code>getFeatures?.()</code></li>
+              </ul>
+            </article>
+            <div class="arch-link" aria-hidden="true"><span>request</span></div>
+            <article class="arch-node interface" role="listitem">
+              <header><h3>window.inference</h3><svg class="icon" aria-hidden="true"><use href="#i-plug" /></svg></header>
+              <p>Open proposed browser interface (Experimental Draft). Two methods, capability-flagged.</p>
+              <ul>
+                <li><span class="tag accent">chat</span><span class="tag">decide</span><span class="tag">transcribe</span><span class="tag">synthesize</span></li>
+              </ul>
+            </article>
+            <div class="arch-link" aria-hidden="true"><span>origin</span></div>
+            <article class="arch-node injector" role="listitem">
+              <header><h3>Injector</h3><svg class="icon" aria-hidden="true"><use href="#i-shield" /></svg></header>
+              <p>A compatible browser or extension. Prompts per origin and capability, then routes to the user's selected provider and model.</p>
+              <ul>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-user" /></svg> Permission prompts</li>
+                <li><svg class="icon" aria-hidden="true"><use href="#i-layers" /></svg> Provider &amp; model routing</li>
+              </ul>
+              <div class="vault"><svg class="icon" aria-hidden="true"><use href="#i-key" /></svg> API keys stay here</div>
+            </article>
+            <div class="arch-link" aria-hidden="true"><span>route</span></div>
+            <article class="arch-node" role="listitem">
+              <header><h3>Providers</h3><svg class="icon" aria-hidden="true"><use href="#i-server" /></svg></header>
+              <p>Any cloud API or local runtime configured by the user.</p>
+              <div class="provider-list">
+                <div class="provider"><svg class="icon" aria-hidden="true"><use href="#i-cloud" /></svg> Cloud AI APIs</div>
+                <div class="provider"><svg class="icon" aria-hidden="true"><use href="#i-cloud" /></svg> Self-hosted endpoints</div>
+                <div class="provider"><svg class="icon" aria-hidden="true"><use href="#i-cpu" /></svg> Local models on device</div>
+              </div>
+            </article>
+          </div>
+
+          <div class="arch-caption">
+            <span><span class="dot"></span><span>API keys stay in the injector; <code>getFeatures()</code> exposes no provider names, model IDs, or grant state.</span></span>
+            <span><span class="dot signal"></span><span>The injector owns IPA permission prompts; pages show a waiting state until <code>accepted</code>.</span></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRINCIPLES -->
+      <section id="principles" class="section" aria-labelledby="principles-title">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">Design principles</p>
+            <h2 id="principles-title">Built around the user, not the vendor.</h2>
+          </div>
+          <ol class="principles">
+            <li><span class="num">1</span><h3>Users own their keys</h3><p>Credentials remain in the browser or extension; applications never read or store them.</p></li>
+            <li><span class="num">2</span><h3>Provider-agnostic</h3><p>One standard request shape works across vendors, endpoints, and protocols.</p></li>
+            <li><span class="num">3</span><h3>Users choose models</h3><p>Applications express capability needs and preferences, while users pick the provider and model.</p></li>
+            <li><span class="num">4</span><h3>Local is first-class</h3><p>On-device models and remote cloud APIs share the exact same page-facing contract.</p></li>
+            <li><span class="num">5</span><h3>Explicit permission</h3><p>Origin-scoped, per-capability grants give users control over what each site can run.</p></li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- PROGRESSIVE ENHANCEMENT -->
+      <section class="section alt" id="adopt-today" aria-labelledby="pe-title">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">Adopt it today</p>
+            <h2 id="pe-title">Ship IPA-first, <span class="serif">even before your users have an injector.</span></h2>
+            <p>Most visitors do not have an IPA injector installed yet. Use <code>createInference()</code> from <code>ipa-tools</code> to route through <code>window.inference</code> whenever available and fall back to Chrome's Prompt API or your own hosted backend with one code path.</p>
+          </div>
+          <div class="pe-grid">
+            <ol class="flow">
+              <li>
+                <span class="step">1</span>
+                <div>
+                  <h3>Detect</h3>
+                  <p>Check <code>window.inference?.request</code> and read <code>getFeatures?.()</code> without blocking first paint.</p>
+                </div>
+              </li>
+              <li>
+                <span class="step">2</span>
+                <div>
+                  <h3>Prefer the user's provider</h3>
+                  <p>When an injector is present, requests always route through it with origin-scoped permission—never overridden by a fallback.</p>
+                </div>
+              </li>
+              <li>
+                <span class="step">3</span>
+                <div>
+                  <h3>Fall back when it isn't there</h3>
+                  <p>Optionally pass a single <code>InferenceBackend</code> fallback when no injector is installed.</p>
+                  <div class="branches">
+                    <div class="branch"><strong><svg class="icon" aria-hidden="true"><use href="#i-cpu" /></svg> Browser Prompt API</strong><span>via <code>ipa-prompt-api-fallback</code></span></div>
+                    <div class="branch"><strong><svg class="icon" aria-hidden="true"><use href="#i-server" /></svg> Your hosted endpoint</strong><span>custom <code>InferenceBackend</code> you operate</span></div>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <span class="step">4</span>
+                <div>
+                  <h3>Same app code</h3>
+                  <p><code>complete()</code>, <code>request()</code>, and <code>runTools()</code> keep the same types and stream contract either way.</p>
+                </div>
+              </li>
+            </ol>
+
+            <div class="code">
+              <div class="code-head">
+                <span>fallback.js</span>
+                <span class="copy">
+                  <button type="button" class="copy-button" command="--copy" commandfor="pe-code" aria-label="Copy fallback example">
+                    <svg class="icon idle" aria-hidden="true"><use href="#i-copy" /></svg>
+                    <svg class="icon done" aria-hidden="true"><use href="#i-check" /></svg>
+                  </button>
+                  <span class="tip" role="status"></span>
+                </span>
+              </div>
+<pre><code id="pe-code" data-lang="js">import { createInference } from "ipa-tools";
+import { createPromptApiBackend } from "ipa-prompt-api-fallback";
+
+// Uses window.inference when present; falls back only when unavailable
+const inference = createInference({
+  fallbacks: [createPromptApiBackend()],
+});
+
+const { message } = await inference.complete({
+  method: "chat",
+  messages: [{ role: "user", content: input.value }],
+});</code></pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CAPABILITIES -->
+      <section id="capabilities" class="section" aria-labelledby="caps-title">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">Capabilities</p>
+            <h2 id="caps-title">Chat by default. Everything else is feature-detected.</h2>
+            <p>Text chat is required by every implementation. All other capabilities are independent and advertised synchronously by <code>getFeatures()</code>; absent or <code>false</code> flags mean unsupported.</p>
+          </div>
+          <div class="cap-grid">
+            <a class="cap" href="/api/#cap-tools"><code>toolCalling</code><span>Function tools the page executes</span></a>
+            <a class="cap" href="/api/#cap-search"><code>webSearch</code><span>Hosted web search</span></a>
+            <a class="cap" href="/api/#cap-images"><code>imageInput</code><span>Images in messages</span></a>
+            <a class="cap" href="/api/#cap-images"><code>imageOutput</code><span>Generated images on done</span></a>
+            <a class="cap" href="/api/#cap-decide"><code>methods.decide</code><span>Typed yes/no, choice, and score answers</span></a>
+            <a class="cap" href="/api/#cap-decide"><code>decisionMedia</code><span>Image attachments for decisions</span></a>
+            <a class="cap" href="/api/#cap-speech"><code>methods.transcribe</code><span>Speech to text</span></a>
+            <a class="cap" href="/api/#cap-speech"><code>methods.synthesize</code><span>Text to speech (MP3 / WAV)</span></a>
+            <a class="cap" href="/api/#cap-options"><code>options</code><span>reasoningEffort, temperature</span></a>
+          </div>
+        </div>
+      </section>
+
+      <!-- PATHS -->
+      <section id="paths" class="section alt" aria-labelledby="paths-title">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">Where to next</p>
+            <h2 id="paths-title">Pick your path.</h2>
+          </div>
+          <div class="grid" style="--min: 17rem">
+            <a class="card" href="/getting-started/">
+              <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-code" /></svg></span>
+              <h3>Build an app</h3>
+              <p>Feature detection, permission states, progressive fallbacks, and a copyable single-file example.</p>
+              <span class="card-foot"><span class="arrow">Getting started →</span></span>
+            </a>
+            <a class="card" href="/tools/#skill">
+              <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-layers" /></svg></span>
+              <h3>Use a coding agent</h3>
+              <p>Install the <code>build-with-ipa</code> skill so your agent follows SPEC.md and capability gates.</p>
+              <span class="card-foot"><span class="cmd"><span class="prompt">$</span><code>npx skills add SamSamskies/inference-provider-api --skill build-with-ipa</code></span></span>
+            </a>
+            <a class="card" href="/spec/">
+              <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-file" /></svg></span>
+              <h3>Read the spec</h3>
+              <p>Canonical normative types, stream invariants, capability discovery, and security requirements.</p>
+              <span class="card-foot"><span class="tag draft">Experimental Draft</span></span>
+            </a>
+            <a class="card" href="/ecosystem/">
+              <span class="card-icon"><svg class="icon" aria-hidden="true"><use href="#i-shield" /></svg></span>
+              <h3>Explore the ecosystem</h3>
+              <p>Compatible injectors, live apps using IPA, and how to submit your own implementation.</p>
+              <span class="card-foot"><span class="arrow">Ecosystem →</span></span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ECOSYSTEM TEASER -->
+      <section id="ecosystem-teaser" class="section" aria-labelledby="eco-title">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">Ecosystem</p>
+            <h2 id="eco-title">Try it with a compatible implementation.</h2>
+            <p>IPA is an open, vendor-neutral proposal—not tied to any single browser or extension. Independent implementations are welcomed on equal terms.</p>
+          </div>
+          <div class="grid" style="--min: 18rem">
+            <div class="card">
+              <div class="card-foot" style="margin:0;padding:0"><span class="tag accent">Reference implementation</span></div>
+              <h3>Inference Bridge</h3>
+              <p>Open-source extension for Chrome, Firefox, and Safari (iOS, iPadOS &amp; macOS). Extension setup and provider docs live on its own site.</p>
+              <span class="card-foot"><a href="/ecosystem/#implementations">Details →</a></span>
+            </div>
+            <div class="card">
+              <div class="card-foot" style="margin:0;padding:0"><span class="tag signal">Apps</span></div>
+              <h3>Apps using IPA</h3>
+              <p>Production apps like Trending Nostr and Advanced Nostr Search ship IPA-first Ask AI with hosted fallbacks.</p>
+              <span class="card-foot"><a href="/ecosystem/#apps">See apps →</a></span>
+            </div>
+            <div class="card">
+              <div class="card-foot" style="margin:0;padding:0"><span class="tag">Examples</span></div>
+              <h3>Live examples gallery</h3>
+              <p>11 interactive demos covering chat, research agents, charts, speech, typed decisions, and Prompt API fallback.</p>
+              <span class="card-foot"><a href="/tools/#examples">Browse examples →</a></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <section class="section" style="padding-block-start:0;border:0" aria-labelledby="cta-title">
+        <div class="wrap">
+          <div class="cta-band">
+            <div>
+              <h2 id="cta-title">Help shape the draft.</h2>
+              <p>Share spec feedback, propose API improvements, or list an independent implementation or app on GitHub.</p>
+            </div>
+            <div class="actions">
+              <a class="btn primary" href="/getting-started/">Get started</a>
+              <a class="btn" href="https://github.com/SamSamskies/inference-provider-api/issues">Open an issue</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>

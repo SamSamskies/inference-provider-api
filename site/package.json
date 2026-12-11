@@ -1,0 +1,18 @@
+{
+  "name": "inference-provider-api-site",
+  "private": true,
+  "type": "module",
+  "description": "Static website and documentation build for Inference Provider API",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node dev.mjs",
+    "check": "node check.mjs"
+  },
+  "devDependencies": {
+    "marked": "^15.0.0",
+    "shiki": "^3.0.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

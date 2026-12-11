@@ -6,6 +6,8 @@
 
 **Spec:** [SPEC.md](./SPEC.md)
 
+**Website & Docs:** [inferenceproviderapi.com](https://inferenceproviderapi.com)
+
 ## Try It
 
 ### Build an app with a coding agent
