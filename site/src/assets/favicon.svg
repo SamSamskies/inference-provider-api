@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    :root {
+      --ink: #15171c;
+      --paper: #fbfaf7;
+      --accent: #294bd6;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --ink: #eceef1;
+        --paper: #0c0d10;
+        --accent: #8ba3ff;
+      }
+    }
+  </style>
+  <rect x="1" y="1" width="30" height="30" rx="9" fill="var(--ink)" />
+  <rect x="10" y="8.5" width="3.25" height="9" rx="1.6" fill="var(--paper)" />
+  <rect x="18.75" y="8.5" width="3.25" height="9" rx="1.6" fill="var(--paper)" />
+  <circle cx="16" cy="22.5" r="2.25" fill="var(--accent)" />
+</svg>
