@@ -20,16 +20,16 @@ const SKILL_PATH = join(REPO_ROOT, "skills", "build-with-ipa", "SKILL.md");
 const SRC_DIR = join(SITE_DIR, "src");
 const PAGES_DIR = join(SRC_DIR, "pages");
 const DIST_DIR = join(SITE_DIR, "dist");
-const SITE_URL = (process.env.SITE_URL ?? "").replace(/\/+$/, "");
+export const DEFAULT_SITE_URL = "https://inferenceproviderapi.com";
 
 const ROUTES = [
-  { file: "index.html", route: "/", out: "index.html", mdOut: "index.md" },
-  { file: "getting-started.html", route: "/getting-started/", out: "getting-started/index.html", mdOut: "getting-started.md" },
-  { file: "api.html", route: "/api/", out: "api/index.html", mdOut: "api.md" },
-  { file: "spec.html", route: "/spec/", out: "spec/index.html", mdOut: "spec.md" },
-  { file: "tools.html", route: "/tools/", out: "tools/index.html", mdOut: "tools.md" },
-  { file: "ecosystem.html", route: "/ecosystem/", out: "ecosystem/index.html", mdOut: "ecosystem.md" },
-  { file: "faq.html", route: "/faq/", out: "faq/index.html", mdOut: "faq.md" },
+  { file: "index.html", route: "/", out: "index.html", mdOut: "index.md", ogImage: "home.png" },
+  { file: "getting-started.html", route: "/getting-started/", out: "getting-started/index.html", mdOut: "getting-started.md", ogImage: "getting-started.png" },
+  { file: "api.html", route: "/api/", out: "api/index.html", mdOut: "api.md", ogImage: "api.png" },
+  { file: "spec.html", route: "/spec/", out: "spec/index.html", mdOut: "spec.md", ogImage: "spec.png" },
+  { file: "tools.html", route: "/tools/", out: "tools/index.html", mdOut: "tools.md", ogImage: "tools.png" },
+  { file: "ecosystem.html", route: "/ecosystem/", out: "ecosystem/index.html", mdOut: "ecosystem.md", ogImage: "ecosystem.png" },
+  { file: "faq.html", route: "/faq/", out: "faq/index.html", mdOut: "faq.md", ogImage: "faq.png" },
 ];
 
 function parsePageMeta(source, filename) {
@@ -193,21 +193,44 @@ function renderSpecNavigation(headings) {
   return { sidebarItems, tocItems };
 }
 
-function formatSiteUrl(path) {
-  return SITE_URL ? `${SITE_URL}${path}` : path;
+function formatSiteUrl(path, siteUrl) {
+  return siteUrl ? `${siteUrl}${path}` : path;
 }
 
 function stripYamlFrontmatter(markdown) {
   return markdown.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n*/, "");
 }
 
-function buildLlmsTxt(pageEntries) {
+function buildSitemapXml(routes, siteUrl) {
+  const urls = routes
+    .map((entry) => `  <url>\n    <loc>${escapeHtml(formatSiteUrl(entry.route, siteUrl))}</loc>\n  </url>`)
+    .join("\n");
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    urls,
+    "</urlset>",
+    "",
+  ].join("\n");
+}
+
+function buildRobotsTxt(siteUrl) {
+  return [
+    "User-agent: *",
+    "Allow: /",
+    "",
+    `Sitemap: ${formatSiteUrl("/sitemap.xml", siteUrl)}`,
+    "",
+  ].join("\n");
+}
+
+function buildLlmsTxt(pageEntries, siteUrl) {
   const byFile = new Map(pageEntries.map((p) => [p.file, p]));
   const docFiles = ["index.html", "getting-started.html", "api.html", "tools.html", "ecosystem.html", "faq.html"];
   const docLines = docFiles
     .map((file) => {
       const entry = byFile.get(file);
-      return `- [${entry.meta.title}](${formatSiteUrl(`/${entry.mdOut}`)}): ${entry.meta.description}`;
+      return `- [${entry.meta.title}](${formatSiteUrl(`/${entry.mdOut}`, siteUrl)}): ${entry.meta.description}`;
     })
     .join("\n");
 
@@ -224,12 +247,12 @@ function buildLlmsTxt(pageEntries) {
     "",
     "## Specification",
     "",
-    `- [Inference Provider API Specification (SPEC.md)](${formatSiteUrl("/spec.md")}): Canonical normative specification (Experimental Draft) covering types, behavior, errors, feature discovery, capabilities, and security.`,
+    `- [Inference Provider API Specification (SPEC.md)](${formatSiteUrl("/spec.md", siteUrl)}): Canonical normative specification (Experimental Draft) covering types, behavior, errors, feature discovery, capabilities, and security.`,
     "",
     "## Agent Skill & Full Context",
     "",
-    `- [build-with-ipa Skill (SKILL.md)](${formatSiteUrl("/skills/build-with-ipa/SKILL.md")}): Coding-agent skill for integrating \`window.inference\` into web apps.`,
-    `- [Full documentation bundle (llms-full.txt)](${formatSiteUrl("/llms-full.txt")}): Combined single-file context containing all site docs, canonical SPEC.md, and the build-with-ipa skill.`,
+    `- [build-with-ipa Skill (SKILL.md)](${formatSiteUrl("/skills/build-with-ipa/SKILL.md", siteUrl)}): Coding-agent skill for integrating \`window.inference\` into web apps.`,
+    `- [Full documentation bundle (llms-full.txt)](${formatSiteUrl("/llms-full.txt", siteUrl)}): Combined single-file context containing all site docs, canonical SPEC.md, and the build-with-ipa skill.`,
     "",
     "## Optional",
     "",
@@ -240,7 +263,7 @@ function buildLlmsTxt(pageEntries) {
   ].join("\n");
 }
 
-function buildLlmsFullTxt(docMarkdowns, specMarkdown, skillMarkdown) {
+function buildLlmsFullTxt(docMarkdowns, specMarkdown, skillMarkdown, siteUrl) {
   const cleanSkill = stripYamlFrontmatter(skillMarkdown).trim();
   const sections = [
     [
@@ -249,17 +272,17 @@ function buildLlmsFullTxt(docMarkdowns, specMarkdown, skillMarkdown) {
       "Combined machine-readable context generated from the website documentation, canonical `SPEC.md`, and `skills/build-with-ipa/SKILL.md`.",
     ].join("\n"),
     ...docMarkdowns.map(({ route, mdOut, markdown }) => [
-      `Source: ${formatSiteUrl(`/${mdOut}`)} (HTML: ${formatSiteUrl(route)})`,
+      `Source: ${formatSiteUrl(`/${mdOut}`, siteUrl)} (HTML: ${formatSiteUrl(route, siteUrl)})`,
       "",
       markdown.trim(),
     ].join("\n")),
     [
-      `Source: ${formatSiteUrl("/spec.md")} (HTML: ${formatSiteUrl("/spec/")})`,
+      `Source: ${formatSiteUrl("/spec.md", siteUrl)} (HTML: ${formatSiteUrl("/spec/", siteUrl)})`,
       "",
       specMarkdown.trim(),
     ].join("\n"),
     [
-      `Source: ${formatSiteUrl("/skills/build-with-ipa/SKILL.md")}`,
+      `Source: ${formatSiteUrl("/skills/build-with-ipa/SKILL.md", siteUrl)}`,
       "",
       cleanSkill,
     ].join("\n"),
@@ -268,7 +291,8 @@ function buildLlmsFullTxt(docMarkdowns, specMarkdown, skillMarkdown) {
   return `${sections.join("\n\n---\n\n")}\n`;
 }
 
-export async function buildSite() {
+export async function buildSite(options = {}) {
+  const siteUrl = (options.siteUrl ?? process.env.SITE_URL ?? DEFAULT_SITE_URL).replace(/\/+$/, "");
   const baseLayout = readFileSync(join(SRC_DIR, "layouts", "base.html"), "utf8");
   const sidebarLayout = readFileSync(join(SRC_DIR, "layouts", "sidebar.html"), "utf8");
   const specMarkdown = readFileSync(SPEC_PATH, "utf8");
@@ -276,9 +300,15 @@ export async function buildSite() {
 
   rmSync(DIST_DIR, { recursive: true, force: true });
   mkdirSync(join(DIST_DIR, "assets"), { recursive: true });
+  mkdirSync(join(DIST_DIR, "og"), { recursive: true });
 
   cpSync(join(SRC_DIR, "assets", "site.css"), join(DIST_DIR, "assets", "site.css"));
   cpSync(join(SRC_DIR, "assets", "site.js"), join(DIST_DIR, "assets", "site.js"));
+  cpSync(join(SRC_DIR, "assets", "favicon.svg"), join(DIST_DIR, "assets", "favicon.svg"));
+  cpSync(join(SRC_DIR, "assets", "site-og"), join(DIST_DIR, "og"), {
+    recursive: true,
+    filter: (src) => src === join(SRC_DIR, "assets", "site-og") || src.endsWith(".png"),
+  });
   cpSync(join(REPO_ROOT, "examples", "og"), join(DIST_DIR, "assets", "og"), {
     recursive: true,
     filter: (src) => src === join(REPO_ROOT, "examples", "og") || src.endsWith(".png"),
@@ -335,9 +365,18 @@ export async function buildSite() {
 
       const renderedBody = highlightCodeBlocks(preparedBody, highlighter);
 
+      const canonicalUrl = formatSiteUrl(entry.route, siteUrl);
+      const mdUrl = formatSiteUrl(`/${entry.mdOut}`, siteUrl);
+      const ogImageUrl = formatSiteUrl(`/og/${entry.ogImage}`, siteUrl);
+      const ogImageAlt = meta.ogImageAlt ?? pageTitle;
+
       let html = baseLayout
         .replaceAll("<!--@title-->", escapeHtml(pageTitle))
         .replaceAll("<!--@description-->", escapeHtml(meta.description ?? ""))
+        .replaceAll("<!--@canonical-->", escapeHtml(canonicalUrl))
+        .replaceAll("<!--@mdUrl-->", escapeHtml(mdUrl))
+        .replaceAll("<!--@ogImage-->", escapeHtml(ogImageUrl))
+        .replaceAll("<!--@ogImageAlt-->", escapeHtml(ogImageAlt))
         .replace("<!--@content-->", renderedBody);
 
       html = markCurrentNav(html, entry.route);
@@ -354,10 +393,12 @@ export async function buildSite() {
     writeFileSync(skillOutPath, skillMarkdown, "utf8");
     markdownFiles += 1;
 
-    writeFileSync(join(DIST_DIR, "llms.txt"), buildLlmsTxt(pageEntries), "utf8");
+    writeFileSync(join(DIST_DIR, "sitemap.xml"), buildSitemapXml(ROUTES, siteUrl), "utf8");
+    writeFileSync(join(DIST_DIR, "robots.txt"), buildRobotsTxt(siteUrl), "utf8");
+    writeFileSync(join(DIST_DIR, "llms.txt"), buildLlmsTxt(pageEntries, siteUrl), "utf8");
     writeFileSync(
       join(DIST_DIR, "llms-full.txt"),
-      buildLlmsFullTxt(docMarkdowns, specMarkdown, skillMarkdown),
+      buildLlmsFullTxt(docMarkdowns, specMarkdown, skillMarkdown, siteUrl),
       "utf8",
     );
     writeFileSync(join(DIST_DIR, "search-index.json"), JSON.stringify(searchEntries), "utf8");

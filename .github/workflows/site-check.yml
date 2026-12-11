@@ -7,12 +7,14 @@ on:
       - "site/**"
       - "SPEC.md"
       - "skills/build-with-ipa/SKILL.md"
+      - "vercel.json"
       - ".github/workflows/site-check.yml"
   pull_request:
     paths:
       - "site/**"
       - "SPEC.md"
       - "skills/build-with-ipa/SKILL.md"
+      - "vercel.json"
       - ".github/workflows/site-check.yml"
   workflow_dispatch:
 

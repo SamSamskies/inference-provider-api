@@ -3,12 +3,13 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildSite } from "./build.mjs";
+import { buildSite, DEFAULT_SITE_URL } from "./build.mjs";
 import { createHighlighterInstance, renderMarkdown, slugify } from "./lib/markdown.mjs";
 
 const SITE_DIR = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = dirname(SITE_DIR);
 const DIST_DIR = join(SITE_DIR, "dist");
+const EXPECTED_SITE_URL = (process.env.SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/, "");
 
 const EXPECTED_FILES = [
   "index.html",
@@ -28,10 +29,40 @@ const EXPECTED_FILES = [
   "skills/build-with-ipa/SKILL.md",
   "llms.txt",
   "llms-full.txt",
+  "sitemap.xml",
+  "robots.txt",
   "assets/site.css",
   "assets/site.js",
+  "assets/favicon.svg",
+  "og/home.png",
+  "og/getting-started.png",
+  "og/api.png",
+  "og/spec.png",
+  "og/tools.png",
+  "og/ecosystem.png",
+  "og/faq.png",
   "search-index.json",
 ];
+
+const ROUTE_TO_MD = new Map([
+  ["/", "index.md"],
+  ["/getting-started/", "getting-started.md"],
+  ["/api/", "api.md"],
+  ["/spec/", "spec.md"],
+  ["/tools/", "tools.md"],
+  ["/ecosystem/", "ecosystem.md"],
+  ["/faq/", "faq.md"],
+]);
+
+const ROUTE_TO_OG = new Map([
+  ["/", "home.png"],
+  ["/getting-started/", "getting-started.png"],
+  ["/api/", "api.png"],
+  ["/spec/", "spec.png"],
+  ["/tools/", "tools.png"],
+  ["/ecosystem/", "ecosystem.png"],
+  ["/faq/", "faq.png"],
+]);
 
 const ROUTE_TO_FILE = new Map([
   ["/", "index.html"],
@@ -96,9 +127,60 @@ for (const [route, rel] of ROUTE_TO_FILE) {
   assert.equal(html.includes("mockbar"), false, `${rel} contains mockbar`);
   assert.equal(html.includes("data-annotate"), false, `${rel} contains data-annotate`);
   assert.equal(html.includes("data-note="), false, `${rel} contains data-note`);
+  assert.equal(html.includes("noindex"), false, `${rel} still contains noindex`);
+  assert.equal(/<!--@[a-zA-Z0-9_-]+-->/.test(html), false, `${rel} contains unresolved template token`);
   assert.equal(PLACEHOLDER_RE.test(html), false, `${rel} contains leftover placeholder text or class`);
   assert.equal(/href="#"/.test(html), false, `${rel} contains dead href="#"`);
   assert.equal(/data-lang="[^"]+"/.test(html), false, `${rel} still contains unprocessed data-lang`);
+
+  // Verify SEO, canonical, alternate Markdown, Open Graph, and Twitter Card metadata.
+  const expectedCanonical = `${EXPECTED_SITE_URL}${route}`;
+  const expectedMdUrl = `${EXPECTED_SITE_URL}/${ROUTE_TO_MD.get(route)}`;
+  const expectedOgImage = `${EXPECTED_SITE_URL}/og/${ROUTE_TO_OG.get(route)}`;
+
+  assert.match(html, /<title>[^<]+<\/title>/, `${rel} missing non-empty <title>`);
+  assert.match(html, /<meta name="description" content="[^"]+" \/>/, `${rel} missing non-empty meta description`);
+  assert.ok(
+    html.includes(`<link rel="canonical" href="${expectedCanonical}" />`),
+    `${rel} missing canonical link ${expectedCanonical}`,
+  );
+  assert.ok(
+    html.includes(`<link rel="alternate" type="text/markdown" href="${expectedMdUrl}" />`),
+    `${rel} missing markdown alternate link ${expectedMdUrl}`,
+  );
+  assert.ok(html.includes('<meta property="og:type" content="website" />'), `${rel} missing og:type`);
+  assert.ok(
+    html.includes('<meta property="og:site_name" content="Inference Provider API" />'),
+    `${rel} missing og:site_name`,
+  );
+  assert.match(html, /<meta property="og:title" content="[^"]+" \/>/, `${rel} missing og:title`);
+  assert.match(html, /<meta property="og:description" content="[^"]+" \/>/, `${rel} missing og:description`);
+  assert.ok(
+    html.includes(`<meta property="og:url" content="${expectedCanonical}" />`),
+    `${rel} missing og:url matching canonical`,
+  );
+  assert.ok(
+    html.includes(`<meta property="og:image" content="${expectedOgImage}" />`),
+    `${rel} missing og:image ${expectedOgImage}`,
+  );
+  assert.ok(
+    existsSync(join(DIST_DIR, "og", ROUTE_TO_OG.get(route))),
+    `${rel} referenced OG image missing in site/dist/og/`,
+  );
+  assert.match(html, /<meta property="og:image:alt" content="[^"]+" \/>/, `${rel} missing og:image:alt`);
+  assert.ok(html.includes('<meta property="og:image:width" content="1200" />'), `${rel} missing og:image:width`);
+  assert.ok(html.includes('<meta property="og:image:height" content="630" />'), `${rel} missing og:image:height`);
+  assert.ok(
+    html.includes('<meta name="twitter:card" content="summary_large_image" />'),
+    `${rel} missing twitter:card`,
+  );
+  assert.match(html, /<meta name="twitter:title" content="[^"]+" \/>/, `${rel} missing twitter:title`);
+  assert.match(html, /<meta name="twitter:description" content="[^"]+" \/>/, `${rel} missing twitter:description`);
+  assert.ok(
+    html.includes(`<meta name="twitter:image" content="${expectedOgImage}" />`),
+    `${rel} missing twitter:image`,
+  );
+  assert.match(html, /<meta name="twitter:image:alt" content="[^"]+" \/>/, `${rel} missing twitter:image:alt`);
 }
 
 // Verify root-relative internal links, markdown/text routes, copy targets, and fragment targets resolve.
@@ -111,7 +193,8 @@ for (const [route, html] of pageHtml) {
       pathname.startsWith("/assets/") ||
       pathname.endsWith(".json") ||
       pathname.endsWith(".md") ||
-      pathname.endsWith(".txt")
+      pathname.endsWith(".txt") ||
+      pathname.endsWith(".xml")
     ) {
       const assetPath = join(DIST_DIR, pathname.slice(1));
       assert.ok(existsSync(assetPath), `${route}: missing file ${rawTarget}`);
@@ -189,22 +272,46 @@ for (const heading of specHeadings) {
   assert.ok(specIds.has(id), `/spec/ missing heading anchor id="${id}" for "${heading.text}"`);
 }
 
+// Verify sitemap.xml and robots.txt outputs.
+const sitemapXml = readFileSync(join(DIST_DIR, "sitemap.xml"), "utf8");
+assert.ok(
+  sitemapXml.includes('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'),
+  "sitemap.xml missing urlset namespace",
+);
+const locMatches = [...sitemapXml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+assert.equal(locMatches.length, ROUTE_TO_FILE.size, "sitemap.xml should list all 7 routes");
+for (const route of ROUTE_TO_FILE.keys()) {
+  assert.ok(
+    locMatches.includes(`${EXPECTED_SITE_URL}${route}`),
+    `sitemap.xml missing route ${EXPECTED_SITE_URL}${route}`,
+  );
+}
+
+const robotsTxt = readFileSync(join(DIST_DIR, "robots.txt"), "utf8");
+assert.ok(robotsTxt.includes("User-agent: *"), "robots.txt missing User-agent: *");
+assert.ok(robotsTxt.includes("Allow: /"), "robots.txt missing Allow: /");
+assert.ok(
+  robotsTxt.includes(`Sitemap: ${EXPECTED_SITE_URL}/sitemap.xml`),
+  "robots.txt missing Sitemap directive",
+);
+
 // Verify llms.txt & llms-full.txt outputs.
 const llmsTxt = readFileSync(join(DIST_DIR, "llms.txt"), "utf8");
 for (const expectedLink of [
-  "/index.md",
-  "/getting-started.md",
-  "/api.md",
-  "/spec.md",
-  "/tools.md",
-  "/ecosystem.md",
-  "/faq.md",
-  "/skills/build-with-ipa/SKILL.md",
-  "/llms-full.txt",
+  `${EXPECTED_SITE_URL}/index.md`,
+  `${EXPECTED_SITE_URL}/getting-started.md`,
+  `${EXPECTED_SITE_URL}/api.md`,
+  `${EXPECTED_SITE_URL}/spec.md`,
+  `${EXPECTED_SITE_URL}/tools.md`,
+  `${EXPECTED_SITE_URL}/ecosystem.md`,
+  `${EXPECTED_SITE_URL}/faq.md`,
+  `${EXPECTED_SITE_URL}/skills/build-with-ipa/SKILL.md`,
+  `${EXPECTED_SITE_URL}/llms-full.txt`,
 ]) {
   assert.ok(llmsTxt.includes(expectedLink), `llms.txt missing link to ${expectedLink}`);
 }
-for (const match of llmsTxt.matchAll(/\]\((\/[^)]+)\)/g)) {
+const escapedSiteUrl = EXPECTED_SITE_URL.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+for (const match of llmsTxt.matchAll(new RegExp(`\\]\\((?:${escapedSiteUrl})?(/[^)]+)\\)`, "g"))) {
   const target = join(DIST_DIR, match[1].slice(1));
   assert.ok(existsSync(target), `llms.txt broken local link ${match[1]}`);
 }
@@ -251,6 +358,11 @@ try {
   highlighter.dispose();
 }
 
+// Verify site/mockup/ is removed and vercel.json is valid and targets site/dist.
+assert.equal(existsSync(join(SITE_DIR, "mockup")), false, "site/mockup/ must be removed");
+const vercelConfig = JSON.parse(readFileSync(join(REPO_ROOT, "vercel.json"), "utf8"));
+assert.equal(vercelConfig.outputDirectory, "site/dist", "vercel.json must target site/dist");
+
 console.log(
-  `site check passed: ${buildResult.routes} routes, ${buildResult.markdownFiles} markdown files, ${searchIndex.length} search entries, all links & fragments verified.`,
+  `site check passed: ${buildResult.routes} routes, ${buildResult.markdownFiles} markdown files, ${searchIndex.length} search entries, sitemap/robots/OG/links verified.`,
 );
