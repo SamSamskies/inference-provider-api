@@ -500,7 +500,11 @@ audioEl.src = URL.createObjectURL(blob); // User presses Play; revoke URL on cle
                     <div class="code-head"><span>options.ts</span>
                       <span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="ex-options" aria-label="Copy options example"><svg class="icon idle" aria-hidden="true"><use href="#i-copy" /></svg><svg class="icon done" aria-hidden="true"><use href="#i-check" /></svg></button><span class="tip" role="status"></span></span>
                     </div>
-<pre><code id="ex-options" data-lang="ts">const opts = window.inference?.getFeatures?.().options;
+<pre><code id="ex-options" data-lang="ts">if (!window.inference?.request) {
+  throw new Error("window.inference is unavailable.");
+}
+
+const opts = window.inference.getFeatures?.().options;
 
 for await (const chunk of window.inference.request({
   method: "chat",
