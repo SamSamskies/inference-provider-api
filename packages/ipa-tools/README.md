@@ -319,7 +319,7 @@ See the [`ipa-prompt-api-fallback`](../ipa-prompt-api-fallback) README for Chrom
 
 ### Custom HTTP fallback
 
-Pass any object implementing `InferenceBackend` (consent, quotas, and auth stay in your app). Live examples: [Trending Nostr](https://trendingnostr.vercel.app) and [Advanced Nostr Search](https://advancednostrsearch.vercel.app).
+Pass any object implementing `InferenceBackend` (consent, quotas, and auth stay in your app). Live examples: [Trending Nostr](https://trendingnostr.com) and [Advanced Nostr Search](https://advancednostrsearch.vercel.app).
 
 ```ts
 import {
