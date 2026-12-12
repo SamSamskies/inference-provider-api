@@ -50,7 +50,7 @@ Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/inf
 
 IPA-first, with a hosted fallback if no extension is installed:
 
-- [Trending Nostr](https://trendingnostr.vercel.app) — trending notes with Ask AI ([source](https://github.com/SamSamskies/trendingnostr))
+- [Trending Nostr](https://trendingnostr.com) — trending notes with Ask AI ([source](https://github.com/SamSamskies/trendingnostr))
 - [Advanced Nostr Search](https://advancednostrsearch.vercel.app) — search plus Ask AI ([source](https://github.com/SamSamskies/advancednostrsearch))
 
 ## Motivation
