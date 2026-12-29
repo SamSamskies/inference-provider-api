@@ -18,4 +18,4 @@ IPA is an experimental browser API. The [specification](https://github.com/SamSa
 
 ## Verify the integration
 
-Exercise the relevant app flow in a secure browser context with a compatible injector such as [Inference Bridge](https://github.com/SamSamskies/inference-bridge). Check the missing-injector state, permission denial, a successful final response (with and without streaming deltas), and cancellation if offered. For each optional feature used, check both advertised and unavailable states. A fallback backend is a separate app choice; do not present its output as IPA.
+Exercise the relevant app flow in a secure browser context with a compatible injector such as [Inference Bridge](https://inferencebridge.app). Check the missing-injector state, permission denial, a successful final response (with and without streaming deltas), and cancellation if offered. For each optional feature used, check both advertised and unavailable states. A fallback backend is a separate app choice; do not present its output as IPA.
